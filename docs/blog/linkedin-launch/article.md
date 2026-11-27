@@ -1,6 +1,6 @@
 <!--
 Before posting, William to check:
-1. Fill [PLACEHOLDER: why I care] in Motivation: your own reason for caring about how a bike trip feels.
+1. (Done) Motivation is filled in from your own words.
 2. Fill [PLACEHOLDER: cost] in Learning 2 with what Google Maps and Higgsfield actually cost you, or delete that sentence.
 3. Refresh the usage numbers on posting day (PostHog project 648100, unique people). They include your own devices and test runs. Only 1 person has a ride_finished event: rides are real time (a 7 km Street View ride takes about 23 minutes at 1x), and the event may only fire on a natural finish. Keep, drop or explain that line.
 4. Learning 3 credits "a rider in Minneapolis". Add their first name if they are a friend and happy to be named.
@@ -15,9 +15,7 @@ I built [BikeSim](https://bikesim.org), a site where you pick a bike trip in one
 
 ## Motivation
 
-[PLACEHOLDER: why I care about biking and what a scary block feels like to a new rider.]
-
-Most people who want to bike can't tell what a trip will feel like before they go. A map shows a blue line. It does not tell you that block 3 is a six-lane road with no bike lane.
+I love biking in DC, but riding on busy roads stresses me out. So I usually take trails, or plan my own routes on quieter streets. Those routes are hard to find on Google Maps. A map shows a blue line. It does not tell you that block 3 is a six-lane road with no bike lane. So I built this app.
 
 BikeSim started as RideSim DC, built in three days for the Civic Tech DC hackathon on October 3, 2026. It used RideScore DC, a Civic Tech DC project that scores every block in Washington for Level of Traffic Stress, from 1 (calm, fine for a child) to 4 (hostile, only for the most experienced riders). Two days after the hackathon I took it national as BikeSim, with 13 cities from Seattle to Austin.
 

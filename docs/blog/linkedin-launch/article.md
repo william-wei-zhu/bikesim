@@ -20,17 +20,12 @@ I love biking in DC, but busy roads stress me out, so I usually stick to trails 
 
 In October I joined the Civic Tech DC hackathon. Another Civic Tech DC project, RideScore DC, had already rated every block in Washington DC on a standard scale called Level of Traffic Stress, which runs from 1 (calm enough for a child) to 4 (a road only confident riders will take). I spent three days building RideSim DC on top of that data, and two days after the hackathon I renamed it BikeSim and expanded it in 13 major US cities, including New York City, San Francisco, Boston, Los Angeles, Chicago, Philadelphia, Pittsburgh, Seattle, Minneapolis, Austin, Denver, and Portland.
 
-## How it works
-
-1. Click a start and an end.
-2. BikeSim draws two routes, the lowest-stress one and the shortest, with every block colored by stress and any hostile stretches you can't avoid listed beside the map.
-3. Press **Start the ride**, and you're on the street, with Street View photos around you, a 3D cyclist in front of you, and a meter showing how stressful each block is as you pass it.
 
 ![A trip from Georgetown to Union Station: the lowest-stress route, colored by stress, with the hostile stretches listed](images/02-trip.jpg)
 
 ## Lesson 1: Focus means saying no to good ideas
 
-The first version, which I finished on October 1, did four things:
+The first version, which I finished on October 1, had four features:
 
 1. **Explore** showed the stress map.
 2. **Islands** showed neighborhoods you can't leave by bike without crossing a busy road.
@@ -39,28 +34,24 @@ The first version, which I finished on October 1, did four things:
 
 You also had to pick one of three kinds of rider before starting.
 
-None of these were bad ideas. Islands showed something real about how busy roads cut neighborhoods off, and Build turned that into a tool a planner could use. But when I looked at the whole thing that evening, I could see four products sharing one screen, with the one that made BikeSim different buried among the others. Stress maps and bike-lane planners already exist, while riding your trip through real street photos before you go doesn't. Yet a first-time visitor had to choose a mode and a kind of rider before anything happened, and might never reach Ride at all. Every feature I added made the one that mattered harder to find.
+None of these were bad ideas. But when I looked at the whole website that evening, I could see four products sharing one screen, with the one that made BikeSim different buried among the others. A first-time visitor had to choose a mode and a kind of rider before anything happened, and might never reach Ride at all. Every feature I added made the one that mattered harder to find.
 
-Steve Jobs explained this well at Apple's developer conference in 1997: "People think focus means saying yes to the thing you've got to focus on. But that's not what it means at all. It means saying no to the hundred other good ideas that there are." Cutting a bad feature is easy, because nobody misses it. Cutting a good one hurts, and that is why it matters, since every feature you keep takes a little attention away from the one that counts, both from your users and from you.
+Steve Jobs explained this well at Apple's developer conference in 1997: "People think focus means saying yes to the thing you've got to focus on. But that's not what it means at all. It means saying no to the hundred other good ideas that there are."
 
-So that evening I cut every mode except Ride, with a note to myself that "the highlight is simulation; less is more." The cut changed how I spent my time as much as what people saw. With two days left before the hackathon, every hour on Islands or Build would have been an hour not spent on the ride, and the next day went almost entirely into making Street View feel smooth: loading the next photos ahead of the rider, fading between them so the screen never flashes, and placing the 3D cyclist so it stays on the road when you look around.
+So that evening I cut every mode except Ride, with a note to myself that "the highlight is simulation; less is more." The cut enabled me to focus on making Street View feel smooth: loading the next photos ahead of the rider, fading between them so the screen never flashes, and placing the 3D cyclist so it stays on the road when you look around.
 
-Focus also gave me one question to judge every later change by: does it make the ride feel more real? The 3D city, the walls, the red glow and the stats row all failed that test, so they went too:
+Steve Jobs also said that "simple can be harder than complex: you have to work hard to get your thinking clean to make it simple." That was true here. It took two days of cutting to get the purpose of this app to something that fits in one sentence: allow riders to simulate their trip before they ride it.
 
-- **Google's photorealistic 3D city** looked impressive, but it was a second 3D view competing with Street View, so now there is just one way to ride.
-- **3D walls along busy streets** made the city look fenced off, which is the opposite of what I wanted people to feel. Streets are now flat lines colored by stress.
-- **A red glow at the edge of the screen** on hostile streets felt like taking damage in a shooter game. I wrote "this is not Counter-Strike" and took it out, because I want people to feel informed, not under attack.
-- **A row of distance, time and hostile stats** repeated what the colored route already showed.
+## Lesson 2: Remove every bit of friction before the first ride
 
-Jobs also said that "simple can be harder than complex: you have to work hard to get your thinking clean to make it simple." That was true here. It took two days of cutting to get to something that fits in one sentence, and that sentence became the pitch: ride your trip before you ride it.
-
-## Lesson 2: The first screen is the product
-
-Every screen between a visitor and the magic loses people, so BikeSim has no landing page. When you open it, you are already looking at the stress map of the city nearest you.
+Every screen between a visitor and the magic is friction that loses people, so BikeSim has no landing page. When you open it, you are already looking at the stress map of the city nearest you.
 
 One click sets your start, and then the map walks you through three numbered steps: 1 · Start, 2 · End, 3 · Ride. **Start the ride** is the only green button on the site, and it gently pulses until you press it. My test was that my mom should know what to press without asking.
 
-Small details mattered more than I expected. The map first opened rotated, and new visitors couldn't tell which way they were facing, so now it always opens with north up. On phones the cyclist filled only 5% of the screen and looked like a speck, so I moved the camera closer until it filled 16%.
+Friction also hides in small details, which mattered more than I expected:
+
+- The map first opened rotated, and new visitors couldn't tell which way they were facing, so now it always opens with north up.
+- On phones the cyclist filled only 5% of the screen and looked like a speck, so I moved the camera closer until it filled 16%.
 
 ![Riding up Wisconsin Avenue in Georgetown. The red ring under the cyclist means this block is hostile](images/03-street-view-ride.jpg)
 

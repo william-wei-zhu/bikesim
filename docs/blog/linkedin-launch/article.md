@@ -68,17 +68,22 @@ It made a poor first experience, though. People come to BikeSim because they wan
 
 ## Lesson 4: Listen to your users, because they find what your tests miss
 
-I tested hundreds of trips, and Nicolas Tiziou, a rider in Minneapolis, found something I'd missed in just one. He reported that the lowest-stress route skipped the Midtown Greenway, a car-free bike trail. When I checked a trip from Uptown, the route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same.
+I tested hundreds of trips before launch, but I could only check them against what I knew to look for. I don't live in Minneapolis, so I didn't know that the Midtown Greenway, a car-free bike trail across the south side of the city, is where local riders go to avoid traffic. Nicolas Tiziou, who rides there, did, and he told me that BikeSim's lowest-stress route skipped the Greenway entirely.
 
-Now trails count as calmer than any street. I also found trail ramps that stopped a few meters short of the street, so the router couldn't get onto the trail at all. After fixing those, I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data). On nine test trips, the calm routes:
+I took his report seriously and checked a trip from Uptown myself. The route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same. None of my test trips would have caught this, because the route looked reasonable unless you knew a better one existed.
+
+His one report led to two fixes:
+
+- Trails now count as calmer than any street.
+- Trail ramps that stopped a few meters short of the street now connect to it, so the router can actually get onto the trail.
+
+I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data), and on nine test trips the calm routes:
 
 - dropped almost every level-3 street,
 - added no level-4 streets,
 - and got between 0% and 23% longer.
 
-Thank you, Nicolas, for the valuable feedback. One report from a rider who knows his city made the routes better in every city.
-
-You might wonder how accurate the scores are outside DC. In those cities BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), or uses the city's own stress map where one exists, as in Chicago, Boston and Philadelphia. To check the method, I ran it on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
+Thank you, Nicolas, for the valuable feedback. One report from a rider who knows his city made the routes better in every city, and if BikeSim gets your city wrong, I'd love to hear about it too.
 
 ## The first seven weeks
 
@@ -93,6 +98,8 @@ Once people plan a route, most of them ride it, so the ride itself works. The le
 ## How it's built
 
 Claude Code wrote the code with me, using Next.js and MapLibre. The ride shows Google Street View photos with a 3D cyclist drawn on top in three.js, and the cyclist stays on the road when you drag to look around. Google charges per ride rather than per kilometer, at three photo loads a ride, which works out to about 4 cents after the first 5,000 free loads each month (roughly 1,600 rides). [PLACEHOLDER: what you've spent so far.] I used GPT Image 2.5 on Higgsfield to make the logo and a landmark icon for each city, such as the Capitol for DC and the Space Needle for Seattle.
+
+Outside DC, BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), or uses the city's own stress map where one exists, as in Chicago, Boston and Philadelphia. To check how accurate that is, I ran the method on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
 
 ![On a phone: the route is ready, and the next step is right there](images/05-phone.jpg)
 

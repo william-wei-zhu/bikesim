@@ -3,7 +3,7 @@ Before posting, William to check:
 1. (Done) Motivation is filled in from your own words.
 2. Fill [PLACEHOLDER: what you've spent so far] in "How it's built" (Google Maps and Higgsfield), or delete that sentence.
 3. Refresh the usage numbers on posting day (PostHog project 648100, unique people), and recompute the percentages. They include your own devices and test runs. Only 1 person has a ride_finished event: rides are real time (a 7 km Street View ride takes about 23 minutes at 1x), and the event may only fire on a natural finish.
-4. Lesson 4 credits "a rider in Minneapolis". Add their first name if they are a friend and happy to be named.
+4. Lesson 4 names Nicolas Tiziou. Check he is happy to be named, and tag him on LinkedIn when posting.
 5. Lesson 4: confirm "hundreds" of test trips, or change the number.
 Images: all five are from the live site (bikesim.org) on 2026-11-27: the Georgetown to Union Station example trip in DC.
 -->
@@ -65,13 +65,15 @@ Two days later I reversed it. A demo needs contrast, but a product needs to give
 
 ## Lesson 4: Your test trips are not your riders' trips
 
-I tested hundreds of trips, and a rider in Minneapolis found something I'd missed in just one. They reported that the lowest-stress route skipped the Midtown Greenway, a car-free bike trail. When I checked a trip from Uptown, the route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same.
+I tested hundreds of trips, and Nicolas Tiziou, a rider in Minneapolis, found something I'd missed in just one. He reported that the lowest-stress route skipped the Midtown Greenway, a car-free bike trail. When I checked a trip from Uptown, the route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same.
 
 Now trails count as calmer than any street. I also found trail ramps that stopped a few meters short of the street, so the router couldn't get onto the trail at all. After fixing those, I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data). On nine test trips, the calm routes:
 
 - dropped almost every level-3 street,
 - added no level-4 streets,
 - and got between 0% and 23% longer.
+
+Thank you, Nicolas, for the valuable feedback. One report from a rider who knows his city made the routes better in every city.
 
 You might wonder how accurate the scores are outside DC. In those cities BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), or uses the city's own stress map where one exists, as in Chicago, Boston and Philadelphia. To check the method, I ran it on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
 

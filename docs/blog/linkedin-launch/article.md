@@ -64,11 +64,9 @@ It made a poor first experience, though. People come to BikeSim because they wan
 - Lowest stress is the first route you see, and the one you ride unless you switch.
 - The finish card still shows the contrast by telling you what you skipped: "The shortest route is 5.2 km (about 21 min) but has 4.8 km more hostile riding. You avoided it."
 
-Riders still get the insight from the demo, without having to sit through the stressful ride to get it.
-
 ![The finish card: the shortest route would have had 4.8 km more hostile riding](images/04-finish-card.jpg)
 
-## Lesson 4: Your test trips are not your riders' trips
+## Lesson 4: Listen to your users, because they find what your tests miss
 
 I tested hundreds of trips, and Nicolas Tiziou, a rider in Minneapolis, found something I'd missed in just one. He reported that the lowest-stress route skipped the Midtown Greenway, a car-free bike trail. When I checked a trip from Uptown, the route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same.
 

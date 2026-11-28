@@ -55,11 +55,16 @@ Friction also hides in small details, which mattered more than I expected:
 
 ![Riding up Wisconsin Avenue in Georgetown. The red ring under the cyclist means this block is hostile](images/03-street-view-ride.jpg)
 
-## Lesson 3: Defaults matter
+## Lesson 3: Defaults matter for user experience
 
-Most people never change a default, so whatever you show first is what most of them will get. At the hackathon, Shortest was the default on purpose: you rode your usual route, saw how hostile it was, and then got offered the calm one. It made a great demo.
+Most people never change a default, so the default is the experience most of them will have. At the hackathon I made Shortest the default on purpose: you rode your usual route, felt how hostile it was, and then got offered the calm one. That contrast made a great demo.
 
-Two days later I reversed it. A demo needs contrast, but a product needs to give people what they came for, and people come to BikeSim for the calm way. Lowest stress is now the default, and the finish card tells you what you skipped: "The shortest route is 5.2 km (about 21 min) but has 4.8 km more hostile riding. You avoided it."
+It made a poor first experience, though. People come to BikeSim because they want a calmer way to ride, and with Shortest as the default, the first thing most of them got was the busy route they were trying to avoid. Two days after the hackathon I reversed it, so the default now matches what people came for:
+
+- Lowest stress is the first route you see, and the one you ride unless you switch.
+- The finish card still shows the contrast by telling you what you skipped: "The shortest route is 5.2 km (about 21 min) but has 4.8 km more hostile riding. You avoided it."
+
+Riders still get the insight from the demo, without having to sit through the stressful ride to get it.
 
 ![The finish card: the shortest route would have had 4.8 km more hostile riding](images/04-finish-card.jpg)
 

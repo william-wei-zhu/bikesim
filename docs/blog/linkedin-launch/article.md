@@ -55,9 +55,9 @@ Friction also hides in small details, which mattered more than I expected:
 
 ![Riding up Wisconsin Avenue in Georgetown. The red ring under the cyclist means this block is hostile](images/03-street-view-ride.jpg)
 
-## Lesson 3: Your default route is your opinion
+## Lesson 3: Defaults matter
 
-At the hackathon, Shortest was the default on purpose: you rode your usual route, saw how hostile it was, and then got offered the calm one. It made a great demo.
+Most people never change a default, so whatever you show first is what most of them will get. At the hackathon, Shortest was the default on purpose: you rode your usual route, saw how hostile it was, and then got offered the calm one. It made a great demo.
 
 Two days later I reversed it. A demo needs contrast, but a product needs to give people what they came for, and people come to BikeSim for the calm way. Lowest stress is now the default, and the finish card tells you what you skipped: "The shortest route is 5.2 km (about 21 min) but has 4.8 km more hostile riding. You avoided it."
 

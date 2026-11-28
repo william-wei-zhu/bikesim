@@ -68,11 +68,11 @@ It made a poor first experience, though. People come to BikeSim because they wan
 
 ## Lesson 4: Listen to your users, because they find what your tests miss
 
-I tested hundreds of trips before launch, but I could only check them against what I knew to look for. I don't live in Minneapolis, so I didn't know that the Midtown Greenway, a car-free bike trail across the south side of the city, is where local riders go to avoid traffic. Nicolas Tiziou, who rides there, did, and he told me that BikeSim's lowest-stress route skipped the Greenway entirely.
+I tested hundreds of trips before launch, but I could only check them against what I knew to look for. I don't live in Minneapolis, so I didn't know that the Midtown Greenway, a car-free bike trail across the south side of the city, is where local riders go to avoid traffic. Nicolas Tiziou, who rides there, did, and he shared the valuable feedback that BikeSim's lowest-stress route skipped the Greenway entirely.
 
-I took his report seriously and checked a trip from Uptown myself. The route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same. None of my test trips would have caught this, because the route looked reasonable unless you knew a better one existed.
+I took his report seriously and checked a trip from Uptown myself. The route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same. 
 
-His one report led to two fixes:
+His feedback led to two fixes:
 
 - Trails now count as calmer than any street.
 - Trail ramps that stopped a few meters short of the street now connect to it, so the router can actually get onto the trail.
@@ -83,7 +83,7 @@ I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's
 - added no level-4 streets,
 - and got between 0% and 23% longer.
 
-Thank you, Nicolas, for the valuable feedback. One report from a rider who knows his city made the routes better in every city, and if BikeSim gets your city wrong, I'd love to hear about it too.
+Thank you, Nicolas, for the valuable feedback. If BikeSim gets your city wrong, I'd love to hear about it too.
 
 ## The first seven weeks
 

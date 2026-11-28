@@ -51,7 +51,7 @@ One click sets your start, and then the map walks you through three numbered ste
 Friction also hides in small details, which mattered more than I expected:
 
 - The map first opened turned about 22 degrees, so north wasn't at the top of the screen. New visitors found that confusing, because every other map they use puts north at the top, which made it harder to recognize their own city. Now the map always opens with north at the top.
-- On phones the cyclist filled only 5% of the screen and looked like a speck, so I moved the camera closer until it filled 16%.
+- During a ride, a 3D cyclist rides just ahead of you in the Street View photos. On phones it was only about 5% of the screen's height, small enough to miss, because the view was as wide as on a laptop but squeezed onto a narrow screen. I zoomed the view in on phones and placed the cyclist a little closer, so it now takes up about 16% of the screen's height.
 
 ![Riding up Wisconsin Avenue in Georgetown. The red ring under the cyclist means this block is hostile](images/03-street-view-ride.jpg)
 

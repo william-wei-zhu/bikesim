@@ -5,7 +5,7 @@ Before posting, William to check:
 3. Refresh the usage numbers on posting day (PostHog project 648100, unique people), and recompute the percentages. They include your own devices and test runs. Only 1 person has a ride_finished event: rides are real time (a 7 km Street View ride takes about 23 minutes at 1x), and the event may only fire on a natural finish.
 4. Lesson 4 names Nicolas Tiziou. Check he is happy to be named, and tag him on LinkedIn when posting.
 5. Lesson 4: confirm "hundreds" of test trips, or change the number.
-Images: all five are from the live site (bikesim.org) on 2026-11-27: the Georgetown to Union Station example trip in DC.
+Images: 01 to 05 are from the live site (bikesim.org) on 2026-11-27: the Georgetown to Union Station example trip in DC. 06 to 09 are from bikesim.org/about on 2026-11-28.
 -->
 
 # Lessons from building BikeSim: a 3D simulation tool for biking in your city
@@ -77,6 +77,10 @@ His feedback led to two fixes:
 - Trails now count as calmer than any street.
 - Trail ramps that stopped a few meters short of the street now connect to it, so the router can actually get onto the trail.
 
+The calm route now weighs every meter of riding by how stressful it is. A meter on a trail counts as 0.8, a meter on a calm street as 1, and a meter on a hostile street as 40, so the route will ride far out of its way to stay on a trail and off a busy road:
+
+![What one meter of riding counts as on each kind of street: 0.8 on a trail, 1 calm, 1.15 low stress, 1.6 stressful, 40 hostile](images/09-route-costs.jpg)
+
 I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data), and on nine test trips the calm routes:
 
 - dropped almost every level-3 street,
@@ -97,9 +101,30 @@ Once people plan a route, most of them ride it, so the ride itself works. The le
 
 ## How it's built
 
-Claude Code wrote the code with me, using Next.js and MapLibre. The ride shows Google Street View photos with a 3D cyclist drawn on top in three.js, and the cyclist stays on the road when you drag to look around. Google charges per ride rather than per kilometer, at three photo loads a ride, which works out to about 4 cents after the first 5,000 free loads each month (roughly 1,600 rides). [PLACEHOLDER: what you've spent so far.] I used GPT Image 2.5 on Higgsfield to make the logo and a landmark icon for each city, such as the Capitol for DC and the Space Needle for Seattle.
+BikeSim takes a city's street data through four steps before it reaches your screen:
 
-Outside DC, BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), or uses the city's own stress map where one exists, as in Chicago, Boston and Philadelphia. To check how accurate that is, I ran the method on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
+![How BikeSim is built: open data, the data pipeline, Cloud Storage, and your browser](images/06-architecture.jpg)
+
+1. **Open data.** Street data comes from OpenStreetMap, along with the official stress maps that Chicago, Boston and Philadelphia publish. DC uses RideScore DC's own scores.
+2. **The data pipeline.** A Python pipeline, run once for each city, cuts out the city, keeps the streets you can ride on, scores every block from 1 to 4, and packs the result into compact files.
+3. **Cloud Storage.** Those files are published to Google Cloud Storage as static files, so there is no database behind the street data.
+4. **Your browser.** Your browser downloads the city's files, draws the map with MapLibre, works out both routes on your own device, and plays the ride.
+
+Because your device does the routing, there is no routing server to run, and the whole app can scale to a new city by adding a few files.
+
+The most important step is the scoring. Outside DC, BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), which look at the bike facility, the speed limit, the number of lanes and the type of road. The grid below shows how they combine:
+
+![How BikeSim scores a street: rows are street types, columns are speed limits, and colors show the stress level](images/08-stress-grid.jpg)
+
+Where a city publishes its own stress map, as Chicago, Boston and Philadelphia do, BikeSim uses that instead. To check how accurate my method is, I ran it on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
+
+These are the tools behind it:
+
+![The tools BikeSim is built with: the website, maps and the ride, and data and services](images/07-built-with.jpg)
+
+Claude Code wrote the code with me. The ride shows Google Street View photos with a 3D cyclist drawn on top in three.js, and the cyclist stays on the road when you drag to look around. I used GPT Image 2.5 on Higgsfield to make the logo and a landmark icon for each city, such as the Capitol for DC and the Space Needle for Seattle.
+
+The main running cost is Street View. Google charges per ride rather than per kilometer, at three photo loads a ride, which works out to about 4 cents a ride after the first 5,000 free loads each month (roughly 1,600 rides). [PLACEHOLDER: what you've spent so far.]
 
 ![On a phone: the route is ready, and the next step is right there](images/05-phone.jpg)
 

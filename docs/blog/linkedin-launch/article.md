@@ -83,7 +83,7 @@ I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's
 - added no level-4 streets,
 - and got between 0% and 23% longer.
 
-Thank you, Nicolas, for the valuable feedback. If BikeSim gets your city wrong, I'd love to hear about it too.
+Thank you, Nicolas, for the valuable feedback. If you know a calmer route in your city than the one BikeSim picks, please let me know.
 
 ## The first seven weeks
 

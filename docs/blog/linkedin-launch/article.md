@@ -4,8 +4,7 @@ Before posting, William to check:
 2. Fill [PLACEHOLDER: what you've spent so far] in "How it's built" (Google Maps and Higgsfield), or delete that sentence.
 3. Refresh the usage numbers on posting day (PostHog project 648100, unique people), and recompute the percentages. They include your own devices and test runs. Only 1 person has a ride_finished event: rides are real time (a 7 km Street View ride takes about 23 minutes at 1x), and the event may only fire on a natural finish.
 4. Lesson 4 credits "a rider in Minneapolis". Add their first name if they are a friend and happy to be named.
-5. Lesson 1: "That evening I asked which part someone would describe to a friend" frames your reasoning more cleanly than your notes. Confirm it is true to how you decided.
-6. Lesson 4: confirm "hundreds" of test trips, or change the number.
+5. Lesson 4: confirm "hundreds" of test trips, or change the number.
 Images: all five are from the live site (bikesim.org) on 2026-11-27: the Georgetown to Union Station example trip in DC.
 -->
 
@@ -31,13 +30,13 @@ Click a start and an end. BikeSim draws two routes, the lowest-stress one and th
 
 ![A trip from Georgetown to Union Station: the lowest-stress route, colored by stress, with the hostile stretches listed](images/02-trip.jpg)
 
-## Lesson 1: Keep the feature people would describe to a friend
+## Lesson 1: Focus means saying no to good ideas
 
 The first version, on October 1, did four things. Explore showed the stress map. Islands showed neighborhoods you can't leave by bike without crossing a busy road. Build let you add a protected bike lane and watch those neighborhoods connect. Ride let you ride a trip. You also picked one of three kinds of rider.
 
-That evening I asked which part someone would describe to a friend. Only one: you can ride the trip before you ride it. I cut everything else. My note was: "the highlight is simulation; less is more."
+Steve Jobs said focus means saying no to the hundred other good ideas, not just the bad ones. These were good ideas. But every feature I added made the one that mattered harder to find. Stress maps and bike-lane planners already exist. Riding your trip through real street photos before you go doesn't. So I kept only that, and judged every later change by one question: does it make the ride feel more real? The 3D city, the walls, the red glow and the stats row all failed that test.
 
-The cuts kept coming the next day:
+That evening I cut every mode except Ride. My note was: "the highlight is simulation; less is more." The rest went the next day:
 
 - **Google's photorealistic 3D city.** It looked impressive, but it was a second 3D view competing with Street View. Now there is one way to ride.
 - **3D walls along busy streets.** They made the city look fenced off, which is the opposite of the message. Streets are now flat lines colored by stress.

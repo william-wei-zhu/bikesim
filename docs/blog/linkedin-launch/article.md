@@ -32,16 +32,20 @@ You click a start and an end, and BikeSim draws two routes: the lowest-stress on
 
 The first version, which I finished on October 1, did four things. Explore showed the stress map, Islands showed neighborhoods you can't leave by bike without crossing a busy road, Build let you add a protected bike lane and watch those neighborhoods connect, and Ride let you ride a trip. You also had to pick one of three kinds of rider before starting.
 
-Steve Jobs said focus means saying no to the hundred other good ideas, not just the bad ones, and these were good ideas. But every feature I added made the one that mattered harder to find. Stress maps and bike-lane planners already exist, while riding your trip through real street photos before you go doesn't. So I kept only that, and I judged every later change by one question: does it make the ride feel more real? The 3D city, the walls, the red glow and the stats row all failed that test.
+None of these were bad ideas. Islands showed something real about how busy roads cut neighborhoods off, and Build turned that into a tool a planner could use. But when I looked at the whole thing that evening, I could see four products sharing one screen, with the one that made BikeSim different buried among the others. Stress maps and bike-lane planners already exist, while riding your trip through real street photos before you go doesn't. Yet a first-time visitor had to choose a mode and a kind of rider before anything happened, and might never reach Ride at all. Every feature I added made the one that mattered harder to find.
 
-That evening I cut every mode except Ride, with a note to myself that "the highlight is simulation; less is more." The rest went the next day:
+Steve Jobs explained this well at Apple's developer conference in 1997: "People think focus means saying yes to the thing you've got to focus on. But that's not what it means at all. It means saying no to the hundred other good ideas that there are." Cutting a bad feature is easy, because nobody misses it. Cutting a good one hurts, and that is why it matters, since every feature you keep takes a little attention away from the one that counts, both from your users and from you.
+
+So that evening I cut every mode except Ride, with a note to myself that "the highlight is simulation; less is more." The cut changed how I spent my time as much as what people saw. With two days left before the hackathon, every hour on Islands or Build would have been an hour not spent on the ride, and the next day went almost entirely into making Street View feel smooth: loading the next photos ahead of the rider, fading between them so the screen never flashes, and placing the 3D cyclist so it stays on the road when you look around.
+
+Focus also gave me one question to judge every later change by: does it make the ride feel more real? The 3D city, the walls, the red glow and the stats row all failed that test, so they went too:
 
 - **Google's photorealistic 3D city** looked impressive, but it was a second 3D view competing with Street View, so now there is just one way to ride.
 - **3D walls along busy streets** made the city look fenced off, which is the opposite of what I wanted people to feel. Streets are now flat lines colored by stress.
 - **A red glow at the edge of the screen** on hostile streets felt like taking damage in a shooter game. I wrote "this is not Counter-Strike" and took it out, because I want people to feel informed, not under attack.
 - **A row of distance, time and hostile stats** repeated what the colored route already showed.
 
-What was left fits in one sentence, and that sentence became the pitch: ride your trip before you ride it.
+Jobs also said that "simple can be harder than complex: you have to work hard to get your thinking clean to make it simple." That was true here. It took two days of cutting to get to something that fits in one sentence, and that sentence became the pitch: ride your trip before you ride it.
 
 ## Lesson 2: The first screen is the product
 

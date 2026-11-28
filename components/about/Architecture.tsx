@@ -39,15 +39,6 @@ const Flow = ({ label }: { label: string }) => (
   </div>
 );
 
-const SERVICES = [
-  { title: "Basemap", sub: "OpenFreeMap, for the base map" },
-  { title: "Street View", sub: "Google, for ride panoramas" },
-  { title: "Address search", sub: "Nominatim, via one server route" },
-  { title: "Accounts", sub: "Firebase, for sign-in and saved trips" },
-  { title: "Analytics", sub: "PostHog, without session recording" },
-  { title: "Hosting", sub: "Vercel, serves the site" },
-];
-
 export function HowItIsBuilt() {
   return (
     <Section title="How it is built">
@@ -74,14 +65,6 @@ export function HowItIsBuilt() {
           <Box title="Routing" sub="calm and shortest routes, on your device" core />
           <Box title="The ride" sub="3D fly-through or Street View panoramas" />
         </Tier>
-      </div>
-      <div className="!mt-6">
-        <p className="eyebrow mb-2">Services it calls</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {SERVICES.map((s) => (
-            <Box key={s.title} title={s.title} sub={s.sub} />
-          ))}
-        </div>
       </div>
       <p className="!mt-6 text-center font-semibold">
         There is no routing server. Your own device works out every route.

@@ -59,7 +59,7 @@ Friction also hides in small details, which mattered more than I expected:
 
 Most people never change a default, so the default is the experience most of them will have. At the hackathon I made Shortest the default on purpose: you rode your usual route, felt how hostile it was, and then got offered the calm one. That contrast made a great demo.
 
-It made a poor first experience, though. People come to BikeSim because they want a calmer way to ride, and with Shortest as the default, the first thing most of them got was the busy route they were trying to avoid. Two days after the hackathon I reversed it, so the default now matches what people came for:
+It made a poor first experience, though. People come to BikeSim because they want a calmer way to ride, and with Shortest as the default, the first thing most of them would get was the busy route they were trying to avoid. Two days after the hackathon I reversed it, so the default now matches what people came for:
 
 - Lowest stress is the first route you see, and the one you ride unless you switch.
 - The finish card still shows the contrast by telling you what you skipped: "The shortest route is 5.2 km (about 21 min) but has 4.8 km more hostile riding. You avoided it."

@@ -8,29 +8,36 @@ Before posting, William to check:
 Images: all five are from the live site (bikesim.org) on 2026-11-27: the Georgetown to Union Station example trip in DC.
 -->
 
-# Lessons from building BikeSim
+# Lessons from building BikeSim: a 3D simulation tool for biking in your city
 
 ![The first screen: every street in the city nearest you, colored from calm to hostile](images/01-home.jpg)
-
-Google Maps can tell you a bike trip takes 22 minutes, but it can't tell you that block 3 is a six-lane road with no bike lane. BikeSim can. You pick a trip in one of 13 US cities, it colors every block from calm to hostile, and then you ride the whole trip through real Street View photos before you leave home.
 
 Try it at [bikesim.org](https://bikesim.org). Here is what I learned building it.
 
 ## Why I built it
 
-I love biking in DC, but busy roads stress me out, so I usually stick to trails or piece together quiet streets myself. That takes real work, because a map shows you a blue line and nothing about what riding it will feel like.
+I love biking in DC, but busy roads stress me out, so I usually stick to trails or piece together quiet streets myself. But it takes a long time to prep the routes because Google map does not tell you what riding on a road will feel like.
 
-In October I joined the Civic Tech DC hackathon. Another Civic Tech DC project, RideScore DC, had already rated every block in Washington on a standard scale called Level of Traffic Stress, which runs from 1 (calm enough for a child) to 4 (a road only confident riders will take). I spent three days building RideSim DC on top of that data, and two days after the hackathon I renamed it BikeSim and opened it in 13 cities, from Seattle to Austin.
+In October I joined the Civic Tech DC hackathon. Another Civic Tech DC project, RideScore DC, had already rated every block in Washington DC on a standard scale called Level of Traffic Stress, which runs from 1 (calm enough for a child) to 4 (a road only confident riders will take). I spent three days building RideSim DC on top of that data, and two days after the hackathon I renamed it BikeSim and expanded it in 13 major US cities, including New York City, San Francisco, Boston, Los Angeles, Chicago, Philadelphia, Pittsburgh, Seattle, Minneapolis, Austin, Denver, and Portland.
 
 ## How it works
 
-You click a start and an end, and BikeSim draws two routes: the lowest-stress one and the shortest. Every block is colored by stress, and any hostile stretches you can't avoid are listed beside the map. When you press **Start the ride**, you're on the street, with Street View photos around you, a 3D cyclist in front of you, and a meter showing how stressful each block is as you pass it.
+1. Click a start and an end.
+2. BikeSim draws two routes, the lowest-stress one and the shortest, with every block colored by stress and any hostile stretches you can't avoid listed beside the map.
+3. Press **Start the ride**, and you're on the street, with Street View photos around you, a 3D cyclist in front of you, and a meter showing how stressful each block is as you pass it.
 
 ![A trip from Georgetown to Union Station: the lowest-stress route, colored by stress, with the hostile stretches listed](images/02-trip.jpg)
 
 ## Lesson 1: Focus means saying no to good ideas
 
-The first version, which I finished on October 1, did four things. Explore showed the stress map, Islands showed neighborhoods you can't leave by bike without crossing a busy road, Build let you add a protected bike lane and watch those neighborhoods connect, and Ride let you ride a trip. You also had to pick one of three kinds of rider before starting.
+The first version, which I finished on October 1, did four things:
+
+1. **Explore** showed the stress map.
+2. **Islands** showed neighborhoods you can't leave by bike without crossing a busy road.
+3. **Build** let you add a protected bike lane and watch those neighborhoods connect.
+4. **Ride** let you ride a trip.
+
+You also had to pick one of three kinds of rider before starting.
 
 None of these were bad ideas. Islands showed something real about how busy roads cut neighborhoods off, and Build turned that into a tool a planner could use. But when I looked at the whole thing that evening, I could see four products sharing one screen, with the one that made BikeSim different buried among the others. Stress maps and bike-lane planners already exist, while riding your trip through real street photos before you go doesn't. Yet a first-time visitor had to choose a mode and a kind of rider before anything happened, and might never reach Ride at all. Every feature I added made the one that mattered harder to find.
 
@@ -69,7 +76,11 @@ Two days later I reversed it. A demo needs contrast, but a product needs to give
 
 I tested hundreds of trips, and a rider in Minneapolis found something I'd missed in just one. They reported that the lowest-stress route skipped the Midtown Greenway, a car-free bike trail. When I checked a trip from Uptown, the route took 31st Street, a level-3 street one block from the trail. The trail was in the data, so the problem was my routing: it only penalized the worst streets (level 4), which meant a car-free trail and a fairly busy street counted the same.
 
-Now trails count as calmer than any street. I also found trail ramps that stopped a few meters short of the street, so the router couldn't get onto the trail at all. After fixing those, I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data). On nine test trips, the calm routes dropped almost every level-3 street, added no level-4 streets, and got between 0% and 23% longer.
+Now trails count as calmer than any street. I also found trail ramps that stopped a few meters short of the street, so the router couldn't get onto the trail at all. After fixing those, I rebuilt the data for all 12 cities that use OpenStreetMap (DC uses RideScore's own data). On nine test trips, the calm routes:
+
+- dropped almost every level-3 street,
+- added no level-4 streets,
+- and got between 0% and 23% longer.
 
 You might wonder how accurate the scores are outside DC. In those cities BikeSim rates each block from OpenStreetMap using published criteria (Furth, Mekuria and Nixon, 2017), or uses the city's own stress map where one exists, as in Chicago, Boston and Philadelphia. To check the method, I ran it on DC, where RideScore has official ratings, and for 85% of street length my estimate either matched or was one level off.
 

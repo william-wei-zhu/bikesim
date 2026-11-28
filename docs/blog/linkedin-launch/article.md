@@ -11,7 +11,7 @@ Images: all five are from the live site (bikesim.org) on 2026-11-27: the Georget
 
 ![The first screen: the live stress map of the city nearest you, with every city beside it](images/01-home.jpg)
 
-I built [BikeSim](https://bikesim.org), a site where you pick a bike trip in one of 13 US cities, see how stressful every block is, and then ride it virtually through real Street View photos.
+Try it at [bikesim.org](https://bikesim.org).
 
 ## Motivation
 

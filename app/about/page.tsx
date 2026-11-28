@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFrame, Section } from "@/components/SiteFrame";
+import { HowItIsBuilt, BuiltWith } from "@/components/about/Architecture";
 
 export const metadata: Metadata = {
   title: "About",
@@ -122,6 +123,9 @@ export default function AboutPage() {
         </ul>
         <p>BikeSim is a planning aid, not safety advice. Always ride with care and check conditions yourself.</p>
       </Section>
+
+      <HowItIsBuilt />
+      <BuiltWith />
 
       <Section title="Made in DC, now national, in the open">
         <p>

@@ -6,11 +6,11 @@ export function SiteFrame({ children, wide }: { children: React.ReactNode; wide?
   return (
     <div className="min-h-screen bg-paper">
       <Header />
-      <main className={`mx-auto px-5 pb-16 pt-10 md:pt-14 ${wide === "xl" ? "max-w-6xl" : wide ? "max-w-5xl" : "max-w-2xl"}`}>
+      <main className={`mx-auto px-5 pb-16 pt-10 leading-[1.7] md:pt-14 ${wide === "xl" ? "max-w-6xl" : wide ? "max-w-5xl" : "max-w-2xl"}`}>
         {children}
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-2xl flex-col gap-2 px-5 py-6 text-[0.85rem] text-ink-2 sm:flex-row sm:flex-wrap sm:gap-x-4">
+        <div className="mx-auto flex max-w-2xl flex-col gap-2 px-5 py-6 text-small text-ink-2 sm:flex-row sm:flex-wrap sm:gap-x-4">
           <span>
             Built by <a className="underline underline-offset-2" href="https://www.linkedin.com/in/william-wei-zhu/" target="_blank" rel="noreferrer">William Zhu</a>
           </span>
@@ -33,8 +33,8 @@ export function SiteFrame({ children, wide }: { children: React.ReactNode; wide?
 export function Section({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
     <section id={id} className="mt-10 scroll-mt-20">
-      <h2 className="text-[1.35rem] font-bold">{title}</h2>
-      <div className="mt-3 space-y-3 text-[1rem] leading-[1.7]">{children}</div>
+      <h2 className="text-lead font-bold">{title}</h2>
+      <div className="mt-3 space-y-3 text-body leading-[1.7]">{children}</div>
     </section>
   );
 }

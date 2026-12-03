@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Public_Sans, JetBrains_Mono } from "next/font/google";
+import { Outfit, Public_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Analytics } from "@/components/Analytics";
 import "./globals.css";
 
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["500", "600", "700"] });
 const publicSans = Public_Sans({ variable: "--font-public-sans", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400", "600"] });
 
 const TAGLINE = "Feel it before you ride it.";
 
@@ -27,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${outfit.variable} ${publicSans.variable} ${jetbrains.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${outfit.variable} ${publicSans.variable} antialiased`}>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />

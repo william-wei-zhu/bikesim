@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Box, Mail, X } from "lucide-react";
-import { Btn } from "@/components/ui";
+import { Btn, IconBtn } from "@/components/ui";
 import { sendEmailLink, signInWithGoogle, completeEmailLink, googleSignIn } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 
@@ -68,19 +68,19 @@ export function AuthSheet({ reason, onDone, onClose, onRide3D }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 md:items-center" onClick={onClose}>
       <section role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl border border-line bg-paper p-6 shadow-panel animate-in fade-in slide-in-from-bottom-4 duration-300 md:rounded-card">
+        className="w-full max-w-md rounded-t-[20px] border border-line bg-paper p-6 shadow-panel animate-in fade-in slide-in-from-bottom-4 duration-300 md:rounded-card">
         <div className="flex items-start gap-3">
-          <h2 id="auth-title" className="flex-1 text-[1.35rem] font-bold leading-tight">{c.title}</h2>
-          <button onClick={onClose} aria-label="Close" className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-ink hover:bg-surface cursor-pointer">
-            <X className="size-4" />
-          </button>
+          <h2 id="auth-title" className="flex-1 text-lead font-bold leading-tight">{c.title}</h2>
+          <IconBtn onClick={onClose} aria-label="Close" className="-mr-2 -mt-1">
+            <X className="size-[1.1rem]" />
+          </IconBtn>
         </div>
-        <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{c.body}</p>
+        <p className="mt-2 text-body leading-relaxed text-ink-2">{c.body}</p>
 
         {state === "sent" ? (
-          <div className="mt-5 rounded-card bg-surface p-4" role="status">
+          <div className="mt-5 rounded-control bg-surface p-4" role="status">
             <p className="flex items-center gap-2 font-semibold"><Mail className="size-4" aria-hidden /> Check your inbox</p>
-            <p className="mt-1 text-[0.9rem] text-ink-2">We sent a sign-in link to <span className="font-semibold text-ink">{email}</span>. Open it on this device and you&apos;ll come back to this trip, signed in.</p>
+            <p className="mt-1 text-small text-ink-2">We sent a sign-in link to <span className="font-semibold text-ink">{email}</span>. Open it on this device and you&apos;ll come back to this trip, signed in.</p>
           </div>
         ) : (
           <>
@@ -90,7 +90,7 @@ export function AuthSheet({ reason, onDone, onClose, onRide3D }: {
               </Btn>
             )}
             {reason !== "confirm" && googleSignIn && (
-              <div className="my-4 flex items-center gap-3 text-[0.8rem] text-ink-2">
+              <div className="my-4 flex items-center gap-3 text-small text-ink-2">
                 <span className="h-px flex-1 bg-line" /> or get a sign-in link by email <span className="h-px flex-1 bg-line" />
               </div>
             )}
@@ -98,21 +98,21 @@ export function AuthSheet({ reason, onDone, onClose, onRide3D }: {
               <label htmlFor="auth-email" className="sr-only">Email address</label>
               <input id="auth-email" type="email" inputMode="email" autoComplete="email" required value={email}
                 onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-                className="min-h-11 w-full rounded-full border-2 border-line bg-paper px-5 text-[0.95rem] outline-none focus:border-accent" />
+                className="min-h-11 w-full rounded-control border border-line bg-surface px-3.5 text-body outline-none transition-colors duration-150 focus:border-ink focus:bg-paper" />
               <Btn type="submit" variant={googleSignIn ? "outline" : "primary"} className="w-full" disabled={state === "busy"}>
                 <Mail className="size-4" aria-hidden /> {reason === "confirm" ? "Sign in" : "Email me a link"}
               </Btn>
             </form>
           </>
         )}
-        {state === "error" && <p role="alert" className="mt-3 text-[0.85rem] font-semibold text-[#b42318] dark:text-[#ff8a80]">{msg}</p>}
+        {state === "error" && <p role="alert" className="mt-3 text-small font-semibold text-danger">{msg}</p>}
 
         {onRide3D && (
           <Btn variant="quiet" className="mt-4 w-full" onClick={onRide3D}>
             <Box className="size-4" aria-hidden /> Ride in 3D instead
           </Btn>
         )}
-        <p className="mt-4 text-[0.76rem] leading-relaxed text-ink-2">
+        <p className="mt-4 text-label leading-relaxed text-ink-2">
           We keep your email and saved trips, nothing else. See <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>.
         </p>
       </section>

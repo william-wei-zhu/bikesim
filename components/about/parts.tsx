@@ -13,8 +13,8 @@ export const Logo = ({ path, className = "size-8" }: { path: string; className?:
 export const Tile = ({ icon, title, line }: { icon: ReactNode; title: string; line: string }) => (
   <li className="flex flex-col items-center gap-1.5 rounded-card border border-line bg-surface px-3 py-4 text-center">
     <span className="text-accent-ink">{icon}</span>
-    <span className="text-[0.92rem] font-bold leading-tight">{title}</span>
-    <span className="text-[0.8rem] leading-snug text-ink-2">{line}</span>
+    <span className="text-body font-bold leading-tight">{title}</span>
+    <span className="text-small leading-snug text-ink-2">{line}</span>
   </li>
 );
 
@@ -22,7 +22,7 @@ export const Tile = ({ icon, title, line }: { icon: ReactNode; title: string; li
 export const ICON = "size-8";
 
 /** Text color that reads on each stress color: navy on the two light ones, white on green and red. */
-export const LTS_BG = ["", "bg-lts1", "bg-lts2", "bg-lts3", "bg-lts4"];
+export { LTS_BG } from "@/components/ui";
 export const LTS_FG = ["", "text-white", "text-[#082b54]", "text-[#082b54]", "text-white"];
 export const LTS_NAME = ["", "Calm", "Low stress", "Stressful", "Hostile"];
 

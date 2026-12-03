@@ -1,19 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpDown, Bike, Bookmark, BookmarkCheck, ChevronDown, ChevronRight, ChevronUp, LocateFixed, Loader2, MapPin, Share2 } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Bike, Bookmark, BookmarkCheck, ChevronDown, ChevronRight, ChevronUp, LocateFixed, Loader2, MapPin, Share2 } from "lucide-react";
 import { authConfigured, getAccount, saveTrip } from "@/lib/auth";
 import { AuthSheet } from "@/components/AuthSheet";
 import { track } from "@/lib/analytics";
 import { LTS_INFO, type Poi } from "@/lib/engine/net";
 import type { Stretch, StretchWhy } from "@/lib/engine/graph";
 import { SearchBox, type Place } from "@/components/SearchBox";
-import { Btn, Card, Segmented, km, rideTime } from "@/components/ui";
+import { Btn, Card, IconBtn, LTS_BG as BAR, Segmented, km, rideTime } from "@/components/ui";
+import { Panel } from "./Panel";
 import type { Routes, RouteKind } from "./types";
 import { cn } from "@/lib/utils";
 import type { City } from "@/lib/cities";
-
-const BAR = ["", "bg-lts1", "bg-lts2", "bg-lts3", "bg-lts4"];
 
 export function TripPanel(p: {
   city: City; pois: Poi[]; routes: Routes; kind: RouteKind; setKind: (k: RouteKind) => void; stretches: Stretch[];
@@ -45,35 +44,31 @@ export function TripPanel(p: {
   const chosen = ok ? (p.kind === "short" ? ok.fastest : ok.calm) : null;
 
   return (
-    <aside aria-label="Trip" className={cn(
-      "absolute z-10 flex flex-col overflow-hidden border border-line bg-paper shadow-panel",
-      "inset-x-0 bottom-0 max-h-[50%] rounded-t-3xl",
-      "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[420px] md:rounded-card",
-    )}>
+    <Panel city={p.city} label="Trip">
       {/* Phones: the handle collapses the whole sheet to a slim bar so the full map shows. */}
       <button onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed}
         className={cn("flex items-center justify-center gap-2 md:hidden cursor-pointer", collapsed ? "min-h-12 py-2" : "py-1.5")}>
         <span className="h-1.5 w-10 rounded-full bg-line" />
         {collapsed ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
         {collapsed
-          ? <span className="text-[0.85rem] font-semibold">Show trip</span>
+          ? <span className="text-small font-semibold">Show trip</span>
           : <span className="sr-only">Hide trip and show the full map</span>}
       </button>
-      <div className={cn("overflow-y-auto overflow-x-hidden px-5 pb-5 md:block md:pt-5", collapsed && "hidden")}>
-        {!ok && <h2 className="text-[1.5rem] font-bold">Feel it before you ride it.</h2>}
+      <div className={cn("overflow-y-auto overflow-x-hidden px-5 pb-5 md:flex md:flex-1 md:flex-col md:pt-6", collapsed && "hidden")}>
+        {!ok && <h2 className="text-title font-bold leading-tight">Feel it before you ride it.</h2>}
         {!ok && (
-          <p className="mt-2 text-[0.85rem] text-ink-2">
+          <p className="mt-2 text-small text-ink-2">
             Pick a start and end spot, then ride it virtually.
           </p>
         )}
 
         <div className={cn(!ok && "mt-4", "space-y-2")}>
-          <div className={cn("flex items-center gap-2 rounded-full", p.awaiting === "from" && "ring-2 ring-accent ring-offset-2 ring-offset-paper")}>
+          <div className={cn("flex items-center gap-2 rounded-control", p.awaiting === "from" && "ring-2 ring-ink ring-offset-2 ring-offset-paper")}>
             <div className="flex-1"><SearchBox city={p.city} placeholder="Start: search, or click the map" pois={p.pois} value={p.from} onPick={p.setFrom} onClear={() => p.setFrom(null)} /></div>
             {!p.from && <PickBtn on={() => p.setPick("from")} />}
           </div>
           {!p.from && <MyLocation city={p.city} onFound={p.setFrom} />}
-          <div className={cn("flex items-center gap-2 rounded-full", p.awaiting === "to" && "ring-2 ring-accent ring-offset-2 ring-offset-paper")}>
+          <div className={cn("flex items-center gap-2 rounded-control", p.awaiting === "to" && "ring-2 ring-ink ring-offset-2 ring-offset-paper")}>
             <div className="flex-1"><SearchBox city={p.city} placeholder="End: search, or click the map" pois={p.pois} value={p.to} onPick={p.setTo} onClear={() => p.setTo(null)} /></div>
             {!p.to && <PickBtn on={() => p.setPick("to")} />}
           </div>
@@ -100,13 +95,12 @@ export function TripPanel(p: {
                 <Btn key={ex.label} size="sm" variant="quiet" onClick={() => { p.setFrom(ex.from); p.setTo(ex.to); track("example_trip", { city: p.city.slug, trip: ex.label }); }}>{ex.label}</Btn>
               ))}
             </div>
-            
           </div>
         )}
 
         {p.routes && "error" in p.routes && (
           <Card className="mt-4">
-            <p className="text-[0.85rem] font-semibold">
+            <p className="text-small font-semibold">
               {p.routes.error === "far" ? `One of those points is outside ${p.city.short}'s street network. Pick a spot inside ${p.city.short}.`
                 : p.routes.error === "same" ? "Start and destination are the same spot. Move one of them."
                 : "These two points are not connected by any street in our data. Try a nearby spot."}
@@ -117,67 +111,67 @@ export function TripPanel(p: {
         {ok && (
           <>
             {/* The call to action once a trip is set: route green, larger, and it keeps nudging until clicked. */}
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[0.85rem] font-bold text-accent-ink">
-              Next step <ArrowDown className="rs-nudge-down size-4" aria-hidden />
-            </p>
             <button key={`${ok.a}-${ok.b}`} onClick={p.onRide}
-              className="rs-ride-cta group mt-1.5 flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full text-[1.05rem] font-bold text-white">
+              className="rs-ride-cta group mt-5 flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full font-display text-lead font-bold">
               <Bike className="size-5" aria-hidden /> Start the ride
               <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
             </button>
-            <div className="mt-4">
+            <div className="mt-6">
               <p className="eyebrow mb-2">Route</p>
               <Segmented<RouteKind> stretch label="Route" value={p.kind} onChange={p.setKind}
                 options={[{ value: "calm", label: "Lowest stress", sub: `${km(ok.calm.lengthM)} · ${rideTime(ok.calm.lengthM)}` }, { value: "short", label: "Shortest", sub: `${km(ok.fastest.lengthM)} · ${rideTime(ok.fastest.lengthM)}` }]} />
             </div>
 
             <div className="mt-4">
-              <div className="flex h-3.5 overflow-hidden rounded-full" aria-label="Distance by stress level">
+              <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-label="Distance by stress level">
                 {[1, 2, 3, 4].map((l) => chosen!.byLts[l] > 0 && (
                   <div key={l} className={BAR[l]} style={{ width: `${(chosen!.byLts[l] / chosen!.lengthM) * 100}%` }} />
                 ))}
               </div>
-              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+              {/* The legend reads like a cue sheet: level, dotted leader, distance. */}
+              <ul className="mt-3 space-y-1">
                 {[1, 2, 3, 4].map((l) => (
-                  <li key={l} className="flex items-center gap-2 whitespace-nowrap text-[0.82rem]">
-                    <span className={cn("size-3 shrink-0 rounded-full", BAR[l])} aria-hidden />
-                    <span className="flex-1">{LTS_INFO[l]!.name}</span>
-                    <span className="font-mono text-[0.78rem]">{km(chosen!.byLts[l])}</span>
+                  <li key={l} className={cn("flex items-baseline gap-2 whitespace-nowrap text-small", chosen!.byLts[l] <= 0 && "opacity-50")}>
+                    <span className={cn("size-2.5 shrink-0 translate-y-[-1px] rounded-full", BAR[l])} aria-hidden />
+                    <span>{LTS_INFO[l]!.name}</span>
+                    <span className="leader" aria-hidden />
+                    <span className="fig font-semibold">{km(chosen!.byLts[l])}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
             {hostile.length > 0 && (
-              <div className="mt-4">
-                <p className="eyebrow mb-2">{p.kind === "calm" ? "Hostile stretches you can't avoid" : "Hostile stretches on this route"}</p>
-                <ul className="space-y-2">
+              <div className="mt-6">
+                <h3 className="text-small font-bold">{p.kind === "calm" ? "Hostile stretches you can't avoid" : "Hostile stretches on this route"}</h3>
+                {/* Rows between hairlines, not boxes inside the panel. */}
+                <ul className="mt-2 divide-y divide-line border-y border-line">
                   {hostile.slice(0, 6).map((s) => {
                     const isOpen = open === s.startM, w = why[s.startM];
                     return (
-                      <li key={s.startM} className={cn("rounded-2xl border bg-paper transition-colors", isOpen ? "border-ink" : "border-line")}>
+                      <li key={s.startM} className={cn("transition-colors duration-150", isOpen && "bg-surface")}>
                         <button onClick={() => toggleWhy(s)} aria-expanded={isOpen}
-                          className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-2 text-left hover:bg-surface">
-                          <span className="size-3 shrink-0 rounded-full bg-lts4" aria-hidden />
+                          className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-2 py-2 text-left hover:bg-surface">
+                          <span className="size-2.5 shrink-0 rounded-full bg-lts4" aria-hidden />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[0.88rem] font-semibold">{s.name}</span>
-                            <span className="block text-[0.78rem] text-ink-2">{km(s.lengthM)} · {isOpen ? "Hide details" : "Why is it hostile?"}</span>
+                            <span className="block truncate text-small font-semibold">{s.name}</span>
+                            <span className="block text-label text-ink-2"><span className="fig font-semibold">{km(s.lengthM)}</span> · {isOpen ? "Hide details" : "Why is it hostile?"}</span>
                           </span>
-                          <ChevronRight className={cn("size-4 shrink-0 transition-transform duration-200", isOpen && "rotate-90")} aria-hidden />
+                          <ChevronRight className={cn("size-4 shrink-0 text-ink-2 transition-transform duration-150", isOpen && "rotate-90")} aria-hidden />
                         </button>
                         {isOpen && (
-                          <div className="px-3.5 pb-3 animate-in fade-in duration-200">
-                            {!w && <p className="text-[0.82rem] text-ink-2">Loading street details…</p>}
-                            {w === "error" && <p className="text-[0.82rem] text-ink-2">Could not load the street details. Try again.</p>}
+                          <div className="px-2 pb-3 pl-[1.9rem] animate-in fade-in duration-150">
+                            {!w && <p className="text-small text-ink-2">Loading street details…</p>}
+                            {w === "error" && <p className="text-small text-ink-2">Could not load the street details. Try again.</p>}
                             {w && w !== "error" && (
                               <>
                                 <ul className="flex flex-wrap gap-1.5">
                                   {w.reasons.map((r) => (
-                                    <li key={r} className="rounded-full bg-surface px-2.5 py-1 text-[0.8rem] font-semibold">{r}</li>
+                                    <li key={r} className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-label font-semibold">{r}</li>
                                   ))}
                                 </ul>
                                 {w.source === "records" && w.crashes != null && (
-                                  <p className="mt-2 text-[0.8rem] text-ink-2">
+                                  <p className="mt-2 text-small text-ink-2">
                                     {w.crashes > 0
                                       ? <>{w.crashes} reported crash{w.crashes > 1 ? "es" : ""} on these blocks in 5 years{w.serious + w.fatal > 0 ? `, ${w.serious + w.fatal} serious or fatal` : ""}.</>
                                       : "No reported crashes on these blocks in 5 years."}
@@ -193,18 +187,16 @@ export function TripPanel(p: {
                 </ul>
               </div>
             )}
-
-
           </>
         )}
 
-        <footer className="mt-6 border-t border-line pt-3 text-[0.78rem] leading-relaxed text-ink-2">
+        <footer className="mt-6 border-t border-line pt-3 text-label leading-relaxed text-ink-2 md:mt-auto md:pt-4">
           Built by <a className="underline underline-offset-2" href="https://www.linkedin.com/in/william-wei-zhu/" target="_blank" rel="noreferrer">William Zhu</a>
           {" · "}Stress scores from <a className="underline underline-offset-2" href={p.city.stress.url} {...(p.city.stress.url.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>{p.city.stress.name}</a>{p.city.stress.by && ` by ${p.city.stress.by}`}
           {" · "}<Link className="underline underline-offset-2" href="/privacy">Privacy</Link>
         </footer>
       </div>
-    </aside>
+    </Panel>
   );
 }
 
@@ -232,21 +224,20 @@ function MyLocation({ city, onFound }: { city: City; onFound: (pl: Place) => voi
   };
   return (
     <div>
-      <button onClick={locate} disabled={state === "busy"}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-accent bg-accent/10 px-4 text-[0.85rem] font-semibold text-ink hover:bg-accent/20 disabled:opacity-60 cursor-pointer">
-        {state === "busy" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4 text-accent-ink" aria-hidden />}
+      <Btn size="sm" variant="quiet" onClick={locate} disabled={state === "busy"}>
+        {state === "busy" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
         {state === "busy" ? "Finding you…" : "Start from my current location"}
-      </button>
-      {state === "msg" && <p role="status" className="mt-1.5 text-[0.8rem] text-ink-2">{msg}</p>}
+      </Btn>
+      {state === "msg" && <p role="status" className="mt-1.5 text-small text-ink-2">{msg}</p>}
     </div>
   );
 }
 
 function PickBtn({ on }: { on: () => void }) {
   return (
-    <button onClick={on} aria-label="Pick on map" title="Pick on map" className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-ink hover:bg-surface cursor-pointer">
+    <IconBtn framed size="size-11" onClick={on} aria-label="Pick on map" title="Pick on map">
       <MapPin className="size-4" />
-    </button>
+    </IconBtn>
   );
 }
 
@@ -267,7 +258,7 @@ function SaveTrip({ city, from, to }: { city: string; from: Place; to: Place }) 
     <>
       <Btn size="sm" variant="quiet" disabled={saved} onClick={() => (getAccount() ? save() : setState("auth"))}
         title={state === "error" ? "Couldn't save. Try again." : undefined}>
-        {saved ? <BookmarkCheck className="size-3.5 text-accent" /> : <Bookmark className="size-3.5" />} {saved ? "Saved" : state === "error" ? "Retry save" : "Save"}
+        {saved ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />} {saved ? "Saved" : state === "error" ? "Retry save" : "Save"}
       </Btn>
       {state === "auth" && <AuthSheet reason="save" onDone={() => { setState("idle"); save(); }} onClose={() => setState("idle")} />}
     </>

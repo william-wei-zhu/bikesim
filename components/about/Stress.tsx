@@ -20,16 +20,16 @@ export function StressLevels() {
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {LEVELS.map((l) => (
           <li key={l.n} className="overflow-hidden rounded-card border border-line bg-surface text-center">
-            <div className={`font-display py-2 text-[1.6rem] font-bold leading-none ${LTS_BG[l.n]} ${LTS_FG[l.n]}`}>{l.n}</div>
+            <div className={`font-display py-2 text-title font-bold leading-none ${LTS_BG[l.n]} ${LTS_FG[l.n]}`}>{l.n}</div>
             <div className="flex flex-col gap-1 px-3 py-3">
-              <span className="text-[0.95rem] font-bold leading-tight">{LTS_NAME[l.n]}</span>
-              <span className="text-[0.85rem] leading-snug">{l.who}</span>
-              <span className="text-[0.8rem] leading-snug text-ink-2">{l.where}</span>
+              <span className="text-body font-bold leading-tight">{LTS_NAME[l.n]}</span>
+              <span className="text-small leading-snug">{l.who}</span>
+              <span className="text-small leading-snug text-ink-2">{l.where}</span>
             </div>
           </li>
         ))}
       </ul>
-      <p className="text-[0.9rem] text-ink-2">
+      <p className="text-small text-ink-2">
         Level of Traffic Stress is a widely used way to rate streets, and in DC the scores come from{" "}
         <TextLink href="https://ridescoredc.com" external>RideScore DC</TextLink>, an open project by Civic Tech DC.
       </p>
@@ -71,12 +71,12 @@ export function Scoring() {
       </ul>
 
       <Card className="!mt-4">
-        <p className="text-[0.9rem] leading-snug text-ink-2">Rows are street types, columns are speed limits, and colors show the stress level.</p>
+        <p className="text-small leading-snug text-ink-2">Rows are street types, columns are speed limits, and colors show the stress level.</p>
         <div className="mt-3 overflow-x-auto">
-          <div className="grid min-w-[30rem] grid-cols-[minmax(10rem,1.6fr)_repeat(7,minmax(2.2rem,1fr))] items-center gap-1 text-[0.8rem]">
+          <div className="grid min-w-[30rem] grid-cols-[minmax(10rem,1.6fr)_repeat(7,minmax(2.2rem,1fr))] items-center gap-1 text-small">
             <span className="text-ink-2">mph</span>
             {SPEEDS.map((s, i) => (
-              <span key={s} className="text-center font-mono font-semibold text-ink-2">{s}{i === SPEEDS.length - 1 ? "+" : ""}</span>
+              <span key={s} className="text-center fig font-semibold text-ink-2">{s}{i === SPEEDS.length - 1 ? "+" : ""}</span>
             ))}
             {GRID.map((row) => (
               <div key={row.street} className="contents">
@@ -88,7 +88,7 @@ export function Scoring() {
             ))}
           </div>
         </div>
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-ink-2">
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-2">
           {[1, 2, 3, 4].map((n) => (
             <li key={n} className="flex items-center gap-1.5">
               <span className={`size-3 rounded-full ${LTS_BG[n]}`} aria-hidden />
@@ -96,15 +96,15 @@ export function Scoring() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[0.8rem] leading-snug text-ink-2">Each street type is shown with one lane each way. More lanes mean more stress.</p>
+        <p className="mt-2 text-small leading-snug text-ink-2">Each street type is shown with one lane each way. More lanes mean more stress.</p>
       </Card>
 
       <Card className="flex items-center gap-4">
-        <span className="font-display text-[1.8rem] font-bold leading-none">85%</span>
-        <p className="text-[0.9rem] leading-snug">of DC street length within one level of RideScore DC</p>
+        <span className="font-display text-title font-bold leading-none">85%</span>
+        <p className="text-small leading-snug">of DC street length within one level of RideScore DC</p>
       </Card>
 
-      <details className="rounded-card border border-line bg-surface px-4 py-3 text-[0.9rem]">
+      <details className="rounded-card border border-line bg-surface px-4 py-3 text-small">
         <summary className="cursor-pointer font-semibold">The fine print</summary>
         <ul className="mt-2 list-disc space-y-1.5 pl-5 text-ink-2">
           {FINE_PRINT.map((f) => <li key={f}>{f}</li>)}
@@ -131,8 +131,8 @@ export function CalmFirst() {
         <ul className="mt-3 grid grid-cols-5 gap-1.5 text-center">
           {COSTS.map((c) => (
             <li key={c.label} className="flex flex-col gap-1.5">
-              <span className={`font-display grid h-12 place-items-center rounded-md text-[1.15rem] font-bold ${LTS_BG[c.n]} ${LTS_FG[c.n]}`}>{c.value}</span>
-              <span className="text-[0.8rem] font-semibold leading-tight">{c.label}</span>
+              <span className={`font-display grid h-12 place-items-center rounded-md text-lead font-bold ${LTS_BG[c.n]} ${LTS_FG[c.n]}`}>{c.value}</span>
+              <span className="text-small font-semibold leading-tight">{c.label}</span>
             </li>
           ))}
         </ul>

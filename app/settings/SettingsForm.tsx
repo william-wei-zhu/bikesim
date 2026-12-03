@@ -42,8 +42,8 @@ function subscribePrefs(cb: () => void) {
 function Row({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
     <div className="rounded-card border border-line bg-surface p-5">
-      <h2 className="text-[1.15rem] font-bold">{title}</h2>
-      <p className="mt-1 text-[0.9rem] text-ink-2">{hint}</p>
+      <h2 className="text-lead font-bold">{title}</h2>
+      <p className="mt-1 text-small text-ink-2">{hint}</p>
       <div className="mt-3">{children}</div>
     </div>
   );

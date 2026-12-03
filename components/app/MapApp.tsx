@@ -21,6 +21,8 @@ import { FinishCard } from "./FinishCard";
 import { readDefaultView, readRider } from "@/lib/prefs";
 import { authConfigured, getAccount, claimStreetViewRide, freeStreetViewUsed, markFreeStreetViewUsed, completeEmailLink, isEmailLinkReturn, DAILY_STREETVIEW_RIDES } from "@/lib/auth";
 import { AuthSheet } from "@/components/AuthSheet";
+import { MAP_PILL } from "@/components/ui";
+import { MapPrompt } from "./MapPrompt";
 import { track } from "@/lib/analytics";
 
 const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_TILES_KEY || "";
@@ -413,7 +415,8 @@ export default function MapApp({ city }: { city: City }) {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-paper">
-      <Header city={city} />
+      {/* Phones keep the header bar; on desktop it is the masthead of the side panel, and a ride has no bar at all. */}
+      <div className="md:hidden"><Header city={city} /></div>
       <div className="relative flex-1 overflow-hidden">
         <div className="absolute inset-0"><div ref={mapEl} className="h-full w-full" aria-label={`3D map of ${city.name} streets colored by bike stress`} role="region" /></div>
         {/* During the intro card the map's fly-down shows; the photos fade in once it ends (they load meanwhile). */}
@@ -432,39 +435,32 @@ export default function MapApp({ city }: { city: City }) {
             onExit={stopRide} />
         )}
         {net && !riding && finished && ok && (
-          <FinishCard kind={finished} ridden={finished === "short" ? ok.fastest : ok.calm} other={finished === "short" ? ok.calm : ok.fastest}
+          <FinishCard city={city} kind={finished} ridden={finished === "short" ? ok.fastest : ok.calm} other={finished === "short" ? ok.calm : ok.fastest}
             onRideOther={() => { const k: RouteKind = finished === "short" ? "calm" : "short"; setKind(k); beginRide(routeLine(net, k === "short" ? ok.fastest : ok.calm)); }}
             onRideAgain={() => beginRide()} onShare={shareRide} onClose={() => setFinished(null)} />
         )}
         {net && !awaiting && ok && !riding && !finished && (
           // Step 3: the route is ready; point at the Start the ride button. Tapping it reopens the trip panel
           // (on phones the panel may be collapsed) and brings the button into view.
-          <button type="button" role="status" onClick={() => window.dispatchEvent(new Event("rs-show-trip"))}
-            className="absolute left-1/2 top-4 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
-            <ArrowLeft className="rs-nudge-left hidden size-5 md:block" aria-hidden />
-            <span className="rounded-full bg-[#0f8a55] px-2.5 py-1 text-[0.78rem] font-bold text-white">3 · Ride</span>
+          <MapPrompt step="3 · Ride" onClick={() => window.dispatchEvent(new Event("rs-show-trip"))}
+            lead={<ArrowLeft className="rs-nudge-left hidden size-5 md:block" aria-hidden />}>
             <span className="hidden md:inline">Your route is ready. Click Start the ride</span>
             <span className="md:hidden">Route ready. Tap Start the ride</span>
             <ArrowDown className="rs-nudge-down size-5 md:hidden" aria-hidden />
-          </button>
+          </MapPrompt>
         )}
         {net && awaiting && (
-          // Step prompt on the map itself; one-shot bounce on first appearance, no looping motion.
-          <div key={awaiting} role="status"
-            className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
-            <span className={`rounded-full px-2.5 py-1 text-[0.78rem] font-bold ${awaiting === "from" ? "bg-paper text-ink" : "bg-accent text-white"}`}>
-              {awaiting === "from" ? "1 · Start" : "2 · End"}
-            </span>
+          <MapPrompt key={awaiting} step={awaiting === "from" ? "1 · Start" : "2 · End"}>
             <span className="md:hidden">Tap the map to set your {awaiting === "from" ? "start" : "end"}</span>
             <span className="hidden md:inline">Click the map to set your {awaiting === "from" ? "start" : "end"}</span>
-          </div>
+          </MapPrompt>
         )}
         {intro && (
           <div role="status" className="pointer-events-none absolute inset-x-0 top-[12%] z-30 flex justify-center p-6">
-            <div className="rounded-card bg-primary px-7 py-5 text-center text-primary-ink shadow-panel animate-in fade-in zoom-in-95 duration-500">
-              <p className="eyebrow !text-primary-ink/70">Starting on</p>
-              <p className="mt-1 font-display text-[1.6rem] font-bold leading-tight">{intro.street}</p>
-              <p className="mt-1 font-mono text-[0.85rem] opacity-80">{intro.km} km ahead</p>
+            <div className="glass-dark rounded-card px-7 py-5 text-center animate-in fade-in zoom-in-95 duration-300">
+              <p className="eyebrow">Starting on</p>
+              <p className="mt-1 font-display text-title font-bold leading-tight">{intro.street}</p>
+              <p className="fig mt-1 text-small font-semibold opacity-80">{intro.km} km ahead</p>
             </div>
           </div>
         )}
@@ -473,7 +469,7 @@ export default function MapApp({ city }: { city: City }) {
         )}
         {confirmLink && <AuthSheet reason="confirm" onDone={() => setConfirmLink(false)} onClose={() => setConfirmLink(false)} />}
         {toastMsg && (
-          <div role="status" className="absolute bottom-6 left-1/2 z-30 max-w-[90%] -translate-x-1/2 rounded-full bg-primary px-5 py-2.5 text-[0.85rem] font-semibold text-primary-ink shadow-panel md:bottom-8">
+          <div role="status" className={`${MAP_PILL} absolute bottom-6 left-1/2 z-30 max-w-[90%] -translate-x-1/2 px-5 py-2.5 md:bottom-8`}>
             {toastMsg}
           </div>
         )}

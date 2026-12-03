@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <SiteFrame>
-      <h1 className="text-[2rem] font-bold md:text-[2.6rem]">Your email and saved trips, nothing else.</h1>
-      <p className="mt-4 text-[1.1rem] leading-[1.7]">
+      <h1 className="text-title font-bold md:text-display">Your email and saved trips, nothing else.</h1>
+      <p className="mt-4 text-lead leading-[1.7]">
         You can plan and ride trips without an account. If you sign in, BikeSim keeps your email address, the trips you choose to save,
         and a count of today&apos;s Street View rides. That&apos;s all.
       </p>

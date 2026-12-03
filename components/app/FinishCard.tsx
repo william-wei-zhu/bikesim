@@ -21,7 +21,7 @@ export function FinishCard({ kind, ridden, other, onRideOther, onRideAgain, onSh
   return (
     // Sits where the trip panel was (left on desktop, bottom sheet on phones) so the whole route stays visible.
     <section role="dialog" aria-labelledby="finish-title"
-      className="absolute inset-x-0 bottom-0 z-30 max-h-[68%] overflow-y-auto rounded-t-3xl border border-line bg-paper p-5 shadow-panel animate-in fade-in slide-in-from-bottom-4 duration-500 md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[420px] md:rounded-card md:slide-in-from-left-4">
+      className="absolute inset-x-0 bottom-0 z-30 max-h-[68%] overflow-y-auto rounded-t-3xl border border-line bg-paper p-5 shadow-panel animate-in fade-in slide-in-from-bottom-4 duration-500 md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[var(--side)] md:rounded-card md:slide-in-from-left-4">
         <div className="flex items-start gap-3">
           <div className="flex-1">
             <p className="eyebrow">Ride complete</p>

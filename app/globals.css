@@ -24,6 +24,8 @@
   --lts4: #e5484d;
   --shadow: 0 8px 30px rgb(8 43 84 / 0.12);
   --radius: 16px;
+  /* Width of the side panel on desktop. lib/layout.ts repeats this formula for the map camera: change both. */
+  --side: clamp(420px, 38vw, 620px);
 }
 
 .dark {

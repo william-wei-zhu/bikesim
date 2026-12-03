@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sideWidth } from "@/lib/layout";
 import { useTheme } from "next-themes";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import type * as maplibregl from "maplibre-gl";
@@ -100,7 +101,7 @@ export default function MapApp({ city }: { city: City }) {
     // Start set on the home map (no end yet): open over that pin, not back at downtown.
     if (init?.from && !init.to) {
       const { x, y } = init.from;
-      map.fitBounds([[x, y], [x, y]], { padding: window.innerWidth < 768 ? { top: 60, bottom: window.innerHeight * 0.5, left: 40, right: 40 } : { top: 80, bottom: 80, left: 480, right: 80 }, maxZoom: 14.5, duration: 0, bearing: 0 });
+      map.fitBounds([[x, y], [x, y]], { padding: window.innerWidth < 768 ? { top: 60, bottom: window.innerHeight * 0.5, left: 40, right: 40 } : { top: 80, bottom: 80, left: sideWidth() + 60, right: 80 }, maxZoom: 14.5, duration: 0, bearing: 0 });
     }
     map.on("load", () => setMapReady(true));
     return () => { map.remove(); mapRef.current = null; };
@@ -164,7 +165,7 @@ export default function MapApp({ city }: { city: City }) {
   useEffect(() => {
     const map = mapRef.current; if (!map || !routeKey || !from || !to || rideRef.current) return;
     map.fitBounds([[Math.min(from.x, to.x), Math.min(from.y, to.y)], [Math.max(from.x, to.x), Math.max(from.y, to.y)]],
-      { padding: window.innerWidth < 768 ? { top: 60, bottom: window.innerHeight * 0.5, left: 40, right: 40 } : { top: 80, bottom: 80, left: 480, right: 80 }, duration: 900, maxZoom: 15.5, bearing: 0 });
+      { padding: window.innerWidth < 768 ? { top: 60, bottom: window.innerHeight * 0.5, left: 40, right: 40 } : { top: 80, bottom: 80, left: sideWidth() + 60, right: 80 }, duration: 900, maxZoom: 15.5, bearing: 0 });
   }, [routeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -234,7 +235,7 @@ export default function MapApp({ city }: { city: City }) {
       const xs = line.coords.map((c) => c[0]), ys = line.coords.map((c) => c[1]);
       const narrow = window.innerWidth < 768;
       map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
-        padding: narrow ? { top: 30, bottom: window.innerHeight * 0.66, left: 30, right: 30 } : { top: 60, bottom: 60, left: 480, right: 60 },
+        padding: narrow ? { top: 30, bottom: window.innerHeight * 0.66, left: 30, right: 30 } : { top: 60, bottom: 60, left: sideWidth() + 60, right: 60 },
         pitch: 45, bearing: 0, duration: 1600, maxZoom: 16 });
     }
   }; });
@@ -354,7 +355,7 @@ export default function MapApp({ city }: { city: City }) {
     if (!net) return;
     const [x, y] = edgeMid(net, s.edges[Math.floor(s.edges.length / 2)]);
     mapRef.current?.flyTo({ center: [x, y], zoom: 16.5, pitch: 62, duration: 1200,
-      padding: window.innerWidth < 768 ? { bottom: window.innerHeight * 0.45, top: 0, left: 0, right: 0 } : { left: 440, top: 0, right: 0, bottom: 0 } });
+      padding: window.innerWidth < 768 ? { bottom: window.innerHeight * 0.45, top: 0, left: 0, right: 0 } : { left: sideWidth() + 20, top: 0, right: 0, bottom: 0 } });
   }, [net]);
 
   // Logo click: back to the start screen (no trip, north-up city view), even when already on this city's page.
@@ -440,7 +441,7 @@ export default function MapApp({ city }: { city: City }) {
           // Step 3: the route is ready; point at the Start the ride button. Tapping it reopens the trip panel
           // (on phones the panel may be collapsed) and brings the button into view.
           <button type="button" role="status" onClick={() => window.dispatchEvent(new Event("rs-show-trip"))}
-            className="absolute left-1/2 top-4 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
+            className="absolute left-1/2 top-4 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+var(--side)/2+10px)]">
             <ArrowLeft className="rs-nudge-left hidden size-5 md:block" aria-hidden />
             <span className="rounded-full bg-[#0f8a55] px-2.5 py-1 text-[0.78rem] font-bold text-white">3 · Ride</span>
             <span className="hidden md:inline">Your route is ready. Click Start the ride</span>
@@ -451,7 +452,7 @@ export default function MapApp({ city }: { city: City }) {
         {net && awaiting && (
           // Step prompt on the map itself; one-shot bounce on first appearance, no looping motion.
           <div key={awaiting} role="status"
-            className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
+            className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+var(--side)/2+10px)]">
             <span className={`rounded-full px-2.5 py-1 text-[0.78rem] font-bold ${awaiting === "from" ? "bg-paper text-ink" : "bg-accent text-white"}`}>
               {awaiting === "from" ? "1 · Start" : "2 · End"}
             </span>

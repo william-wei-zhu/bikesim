@@ -48,7 +48,7 @@ export function TripPanel(p: {
     <aside aria-label="Trip" className={cn(
       "absolute z-10 flex flex-col overflow-hidden border border-line bg-paper shadow-panel",
       "inset-x-0 bottom-0 max-h-[50%] rounded-t-3xl",
-      "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[420px] md:rounded-card",
+      "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[var(--side)] md:rounded-card",
     )}>
       {/* Phones: the handle collapses the whole sheet to a slim bar so the full map shows. */}
       <button onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed}

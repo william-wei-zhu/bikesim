@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { sideWidth } from "@/lib/layout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -26,7 +27,7 @@ export default function HomeApp({ nearest }: { nearest: City }) {
     const map = createMap(mapEl.current, nearest, { flat: window.matchMedia("(max-width: 767px)").matches });
     mapRef.current = map;
     // Downtown sits beside the city panel on desktop, above the sheet on phones.
-    map.jumpTo({ padding: window.innerWidth < 768 ? { bottom: window.innerHeight * 0.45, top: 0, left: 0, right: 0 } : { left: 440, top: 0, right: 0, bottom: 0 } });
+    map.jumpTo({ padding: window.innerWidth < 768 ? { bottom: window.innerHeight * 0.45, top: 0, left: 0, right: 0 } : { left: sideWidth() + 20, top: 0, right: 0, bottom: 0 } });
     map.on("load", () => {
       addLayers(map, nearest);
       applyPaint(map, { hasRoute: false });
@@ -60,7 +61,7 @@ export default function HomeApp({ nearest }: { nearest: City }) {
         <div className="absolute inset-0"><div ref={mapEl} className="h-full w-full" aria-label={`3D map of ${nearest.name} streets colored by bike stress`} role="region" /></div>
         {/* Same step prompt as the city map, so the flow reads as one: start here, end on the next screen. */}
         <div role="status"
-          className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
+          className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+var(--side)/2+10px)]">
           <span className="rounded-full bg-paper px-2.5 py-1 text-[0.78rem] font-bold text-ink">1 · Start</span>
           <span className="md:hidden">Tap the map to set your start</span>
           <span className="hidden md:inline">Click the map to set your start</span>
@@ -68,7 +69,7 @@ export default function HomeApp({ nearest }: { nearest: City }) {
         <aside aria-label="Cities" className={cn(
           "absolute z-10 flex flex-col overflow-hidden border border-line bg-paper shadow-panel",
           "inset-x-0 bottom-0 max-h-[55%] rounded-t-3xl",
-          "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[420px] md:rounded-card",
+          "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[var(--side)] md:rounded-card",
         )}>
           <div className="overflow-y-auto overflow-x-hidden px-5 pb-5 pt-5">
             <h2 className="text-[1.5rem] font-bold leading-tight">Feel it before you ride it.</h2>

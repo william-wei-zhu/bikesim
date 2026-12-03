@@ -54,11 +54,11 @@ export function SearchBox({ city, placeholder, pois, value, onPick, onClear, aut
 
   if (value) {
     return (
-      <div className="flex min-h-11 items-center gap-2 rounded-control border border-line bg-paper pl-3.5 pr-1.5">
-        <MapPin className="size-4 shrink-0 text-ink-2" aria-hidden />
-        <span className="flex-1 truncate text-small font-semibold">{value.label}</span>
+      <div className="flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-paper px-4">
+        <MapPin className="size-4 shrink-0 text-accent-ink" aria-hidden />
+        <span className="flex-1 truncate text-[0.82rem] font-semibold">{value.label}</span>
         {onClear && (
-          <button onClick={onClear} aria-label="Clear place" className="grid size-8 place-items-center rounded-[8px] hover:bg-surface active:translate-y-px cursor-pointer">
+          <button onClick={onClear} aria-label="Clear place" className="grid size-8 place-items-center rounded-full hover:bg-surface cursor-pointer">
             <X className="size-4" />
           </button>
         )}
@@ -68,8 +68,8 @@ export function SearchBox({ city, placeholder, pois, value, onPick, onClear, aut
 
   return (
     <div ref={box} className="relative">
-      <div className="flex min-h-11 items-center gap-2 rounded-control border border-line bg-surface px-3.5 transition-colors duration-150 focus-within:border-ink focus-within:bg-paper">
-        <Search className="size-4 shrink-0 text-ink-2" aria-hidden />
+      <div className="flex min-h-11 items-center gap-2 rounded-full border-2 border-line bg-paper px-4 focus-within:border-ink">
+        <Search className="size-4 shrink-0" aria-hidden />
         <input
           autoFocus={autoFocus}
           value={q}
@@ -83,20 +83,20 @@ export function SearchBox({ city, placeholder, pois, value, onPick, onClear, aut
           }}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="min-w-0 flex-1 bg-transparent py-2 text-small text-ink outline-none placeholder:text-ink-2"
+          className="min-w-0 flex-1 bg-transparent py-2 text-[0.85rem] text-ink outline-none placeholder:text-ink-2"
         />
       </div>
       {open && q.trim().length >= 2 && (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-control border border-line bg-paper shadow-panel">
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-line bg-paper shadow-panel">
           {results.map((r, i) => (
             <button key={r.label + i} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)}
-              className={`block w-full px-4 py-2.5 text-left text-small leading-snug cursor-pointer ${i === active ? "bg-surface" : "hover:bg-surface"}`}>
+              className={`block w-full px-4 py-2.5 text-left text-[0.8rem] leading-snug cursor-pointer ${i === active ? "bg-surface" : "hover:bg-surface"}`}>
               {r.label}
             </button>
           ))}
-          {status === "loading" && <p className="px-4 py-2.5 text-label text-ink-2">Searching {city.short} addresses…</p>}
-          {status === "empty" && !local.length && <p className="px-4 py-2.5 text-label text-ink-2">No {city.short} match. Try a street address, or pick a spot on the map.</p>}
-          {status === "error" && <p className="px-4 py-2.5 text-label text-ink-2">{msg}</p>}
+          {status === "loading" && <p className="px-4 py-2.5 text-[0.78rem] text-ink-2">Searching {city.short} addresses…</p>}
+          {status === "empty" && !local.length && <p className="px-4 py-2.5 text-[0.78rem] text-ink-2">No {city.short} match. Try a street address, or pick a spot on the map.</p>}
+          {status === "error" && <p className="px-4 py-2.5 text-[0.78rem] text-ink-2">{msg}</p>}
         </div>
       )}
     </div>

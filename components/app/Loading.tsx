@@ -18,15 +18,15 @@ export function Loading({ city, error, onRetry }: { city: City; error: string | 
         <Image src="/brand/bikesim-mark-512.png" alt="" width={88} height={88} className="mx-auto size-22 rounded-2xl" priority />
         {error ? (
           <>
-            <h2 className="mt-4 text-lead font-bold">The map data did not load.</h2>
-            <p className="mt-2 text-small text-ink-2">Check your connection and try again. ({error})</p>
+            <h2 className="mt-4 text-[1.2rem] font-bold">The map data did not load.</h2>
+            <p className="mt-2 text-[0.85rem] text-ink-2">Check your connection and try again. ({error})</p>
             <Btn variant="primary" className="mt-4" onClick={onRetry}>Try again</Btn>
           </>
         ) : (
           <>
-            <p className="mt-4 font-display text-lead font-semibold" aria-live="polite">{PHASES[i]}</p>
+            <p className="mt-4 font-display text-[1.1rem] font-semibold" aria-live="polite">{PHASES[i]}</p>
             <div className="mx-auto mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-surface">
-              <div className="h-full rounded-full bg-primary transition-all duration-700" style={{ width: `${((i + 1) / PHASES.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${((i + 1) / PHASES.length) * 100}%` }} />
             </div>
           </>
         )}

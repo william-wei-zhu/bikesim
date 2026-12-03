@@ -30,7 +30,7 @@ export function createMap(container: HTMLElement, city: City, opts: { flat: bool
 }
 
 const PALETTE = {
-  light: { bg: "#f6f9fd", park: "#e2f0e3", wood: "#dcecde", water: "#cde4f3", res: "#f1f5fb", building: "#e8eef7", minor: "#ffffff", major: "#ffffff", casing: "#d7e1f1", label: "#1d3f68", halo: "#ffffff", rail: "#d7e1f1" },
+  light: { bg: "#f6f9fd", park: "#d9f0dc", wood: "#d2ecd6", water: "#b9e3fb", res: "#f1f5fb", building: "#e8eef7", minor: "#ffffff", major: "#ffffff", casing: "#d7e1f1", label: "#1d3f68", halo: "#ffffff", rail: "#d7e1f1" },
   dark: { bg: "#06182f", park: "#0f3326", wood: "#0f3326", water: "#0d3a5c", res: "#081d38", building: "#0b2445", minor: "#123056", major: "#1b3d68", casing: "#1d3f68", label: "#d7e1f1", halo: "#06182f", rail: "#1d3f68" },
 };
 
@@ -142,7 +142,7 @@ export function addLayers(map: maplibregl.Map, city: City) {
   const ltsColor = ["match", ["get", "lts"], 1, LTS_COLOR[1], 2, LTS_COLOR[2], 3, LTS_COLOR[3], 4, LTS_COLOR[4], "#999"];
   map.addLayer({
     id: "rs-streets", type: "line", source: "rs-streets", "source-layer": "streets", layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": ltsColor as never, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 13, ["match", ["get", "lts"], [3, 4], 1.5, 2.2], 14.5, 3.4, 16, 5, 18, 9] },
+    paint: { "line-color": ltsColor as never, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.8, 13, 2.2, 16, 5, 18, 9] },
   }, firstLabel);
   map.addLayer({ id: "rs-break", type: "line", source: "rs-break", layout: { "line-cap": "round" },
     paint: { "line-color": "#e5484d", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 6, 16, 14], "line-opacity": 0.55, "line-blur": 2 } });
@@ -173,10 +173,7 @@ export function addLayers(map: maplibregl.Map, city: City) {
 
 /** Stress view of the whole city; when a route is shown, the other streets step back so the route reads first. */
 export function applyPaint(map: maplibregl.Map, s: { hasRoute: boolean }) {
-  // At city scale the busy streets step back so the calm network reads first instead of a red tangle;
-  // from street scale every level is at full strength.
-  map.setPaintProperty("rs-streets", "line-opacity", s.hasRoute ? 0.3
-    : ["interpolate", ["linear"], ["zoom"], 12.5, ["match", ["get", "lts"], [3, 4], 0.5, 0.9], 14.2, 0.9] as never);
+  map.setPaintProperty("rs-streets", "line-opacity", s.hasRoute ? 0.3 : 0.9);
 }
 
 /** Color the route line by the stress of each stretch, using line-progress stops. */
@@ -213,7 +210,7 @@ function pinElement(label: string, kind: "start" | "end") {
   tag.style.cssText = "background:var(--pin-bg);color:var(--pin-fg);font:700 13px/1 var(--font-outfit),system-ui,sans-serif;letter-spacing:.02em;" +
     "padding:6px 11px;border-radius:999px;box-shadow:0 4px 14px rgb(8 43 84 / .3);border:2px solid var(--pin-ring);";
   const stem = document.createElement("div");
-  stem.style.cssText = "width:2px;height:10px;background:var(--pin-stem);";
+  stem.style.cssText = "width:2px;height:10px;background:var(--pin-bg);";
   const dot = document.createElement("div");
   dot.style.cssText = "width:16px;height:16px;border-radius:999px;background:var(--pin-ring);border:4px solid var(--pin-bg);box-shadow:0 2px 6px rgb(8 43 84 / .35);";
   el.append(tag, stem, dot);

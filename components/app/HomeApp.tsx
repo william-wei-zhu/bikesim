@@ -10,8 +10,6 @@ import { LIVE_CITIES, cityInk, type City } from "@/lib/cities";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { Header, CityIcon } from "./Header";
-import { Panel } from "./Panel";
-import { MapPrompt } from "./MapPrompt";
 
 /** Home page: the nearest city's live stress map, with every city as a button to pick from. */
 export default function HomeApp({ nearest }: { nearest: City }) {
@@ -55,54 +53,57 @@ export default function HomeApp({ nearest }: { nearest: City }) {
   // The nearest city leads the list, matching the map behind the panel.
   const cities = [nearest, ...LIVE_CITIES.filter((c) => c.slug !== nearest.slug)];
 
-  const [near, ...rest] = cities;
-  const pickCity = (c: City) => track("city_picked", { city: c.slug, nearest: c.slug === nearest.slug, from: "home" });
-  // The city's color lives in its icon and a thin bar on the card's edge; the fill only appears on hover.
-  const cityStyle = (c: City) => ({ "--c": c.color, "--c-ink": cityInk(c), boxShadow: `inset 3px 0 0 ${c.color}` }) as React.CSSProperties;
-  const CARD = "group flex items-center gap-2.5 rounded-control border border-line bg-paper pl-3 pr-2.5 transition-[background-color,border-color,color,transform] duration-150 "
-    + "hover:border-transparent hover:[background:var(--c)] hover:[color:var(--c-ink)] focus-visible:[background:var(--c)] focus-visible:[color:var(--c-ink)] active:translate-y-px";
-
   return (
     <div className="fixed inset-0 flex flex-col bg-paper">
-      <div className="md:hidden"><Header /></div>
+      <Header />
       <div className="relative flex-1 overflow-hidden">
         <div className="absolute inset-0"><div ref={mapEl} className="h-full w-full" aria-label={`3D map of ${nearest.name} streets colored by bike stress`} role="region" /></div>
         {/* Same step prompt as the city map, so the flow reads as one: start here, end on the next screen. */}
-        <MapPrompt step="1 · Start">
+        <div role="status"
+          className="pointer-events-none absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full bg-primary py-2 pl-2 pr-5 text-[0.9rem] font-semibold text-primary-ink shadow-panel animate-in fade-in slide-in-from-top-3 duration-500 md:left-[calc(50%+220px)]">
+          <span className="rounded-full bg-paper px-2.5 py-1 text-[0.78rem] font-bold text-ink">1 · Start</span>
           <span className="md:hidden">Tap the map to set your start</span>
           <span className="hidden md:inline">Click the map to set your start</span>
-        </MapPrompt>
-        <Panel label="Cities" phoneMax="max-h-[55%]">
-          <div className="overflow-y-auto overflow-x-hidden px-5 pb-5 pt-5 md:pt-6">
-            <h2 className="text-title font-bold leading-tight">Feel it before you ride it.</h2>
-            <p className="mt-2 text-small text-ink-2">See the stress of every block, then ride it virtually.</p>
-
-            <p className="eyebrow mt-5">Near you</p>
-            <Link href={`/${near.slug}`} onClick={() => pickCity(near)} style={cityStyle(near)} className={cn(CARD, "mt-2 min-h-16 py-2")}>
-              <CityIcon city={near} className="size-11 rounded-full p-0.5" style={{ background: `${near.color}26` }} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-lead font-bold leading-tight">{near.name}</span>
-                <span className="flex items-center gap-1 text-label font-semibold opacity-75"><MapPin className="size-3" aria-hidden />Start a trip here</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-
-            <p className="eyebrow mt-5">All cities</p>
-            <ul className="mt-2 grid auto-rows-fr grid-cols-2 gap-2">
-              {rest.map((c) => (
-                <li key={c.slug}>
-                  <Link href={`/${c.slug}`} onClick={() => pickCity(c)} style={cityStyle(c)} className={cn(CARD, "h-full min-h-14 py-1.5")}>
-                    <CityIcon city={c} className="size-8 rounded-full p-0.5" style={{ background: `${c.color}26` }} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-small font-bold leading-tight [overflow-wrap:anywhere]">{c.name}</span>
-                      <span className="block text-label font-semibold opacity-70">{c.state}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+        </div>
+        <aside aria-label="Cities" className={cn(
+          "absolute z-10 flex flex-col overflow-hidden border border-line bg-paper shadow-panel",
+          "inset-x-0 bottom-0 max-h-[55%] rounded-t-3xl",
+          "md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-[420px] md:rounded-card",
+        )}>
+          <div className="overflow-y-auto overflow-x-hidden px-5 pb-5 pt-5">
+            <h2 className="text-[1.5rem] font-bold leading-tight">Feel it before you ride it.</h2>
+            <p className="mt-2 text-[0.85rem] text-ink-2">
+              <span className="md:hidden">Tap</span><span className="hidden md:inline">Click</span> the map to start a trip in {nearest.name}, or pick another city.
+              See the stress of every block, then ride it virtually.
+            </p>
+            <ul className="mt-4 grid grid-cols-2 gap-2">
+              {cities.map((c) => {
+                const near = c.slug === nearest.slug;
+                return (
+                  <li key={c.slug} className={near ? "col-span-2" : undefined}>
+                    <Link href={`/${c.slug}`} onClick={() => track("city_picked", { city: c.slug, nearest: near, from: "home" })}
+                      style={{ "--c": c.color, "--c-ink": cityInk(c), borderColor: `${c.color}66`, background: `${c.color}14` } as React.CSSProperties}
+                      className={cn(
+                        "group flex items-center gap-2.5 rounded-2xl border-2 px-2 transition hover:-translate-y-0.5 hover:shadow-panel",
+                        "hover:![background:var(--c)] hover:[color:var(--c-ink)] focus-visible:![background:var(--c)] focus-visible:[color:var(--c-ink)]",
+                        near ? "min-h-16 py-2" : "min-h-14 py-1.5 pr-2.5",
+                      )}>
+                      <CityIcon city={c} className={cn("rounded-full bg-white/95 p-0.5", near ? "size-11" : "size-8")} />
+                      <span className="min-w-0 flex-1">
+                        <span className={cn("block font-bold leading-tight [overflow-wrap:anywhere]", near ? "text-[1.05rem]" : "text-[0.8rem] sm:text-[0.88rem]")}>{c.name}</span>
+                        <span className="flex items-center gap-1.5 font-mono text-[0.76rem]">
+                          <span className="opacity-75">{c.state}</span>
+                          {near &&<span className="inline-flex items-center gap-0.5 rounded-full bg-primary px-1.5 py-px font-sans text-[0.72rem] font-semibold text-primary-ink"><MapPin className="size-3" aria-hidden />Near you</span>}
+                        </span>
+                      </span>
+                      {near && <ChevronRight className="size-5 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" aria-hidden />}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
-        </Panel>
+        </aside>
       </div>
     </div>
   );

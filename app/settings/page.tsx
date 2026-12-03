@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Settings", robots: { index: false } 
 export default function SettingsPage() {
   return (
     <SiteFrame>
-      <h1 className="text-title font-bold md:text-display">Settings</h1>
-      <p className="mt-3 text-body text-ink-2">Theme, ride view and rider are saved on this device. Saved trips live in your account.</p>
+      <h1 className="text-[2rem] font-bold md:text-[2.6rem]">Settings</h1>
+      <p className="mt-3 text-[1rem] text-ink-2">Theme, ride view and rider are saved on this device. Saved trips live in your account.</p>
       <SettingsForm />
       <AccountSection />
     </SiteFrame>

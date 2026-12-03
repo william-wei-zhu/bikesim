@@ -16,8 +16,8 @@ const Box = ({ title, sub, core }: { title: string; sub: string; core?: boolean 
       core ? "border-primary bg-primary text-primary-ink" : "border-line bg-surface"
     }`}
   >
-    <span className="text-body font-bold leading-tight">{title}</span>
-    <span className={`text-small leading-snug ${core ? "" : "text-ink-2"}`}>{sub}</span>
+    <span className="text-[0.92rem] font-bold leading-tight">{title}</span>
+    <span className={`text-[0.8rem] leading-snug ${core ? "" : "text-ink-2"}`}>{sub}</span>
   </div>
 );
 
@@ -30,7 +30,7 @@ const Tier = ({ name, children }: { name: string; children: ReactNode }) => (
 
 // The arrow from one tier down to the next, with what moves along it.
 const Flow = ({ label }: { label: string }) => (
-  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 py-2 text-small font-semibold leading-tight">
+  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 py-2 text-[0.8rem] font-semibold leading-tight">
     <span aria-hidden />
     <svg viewBox="0 0 24 32" className="h-8 w-6 shrink-0 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M12 3v25M6 22l6 6 6-6" />
@@ -126,8 +126,8 @@ export function BuiltWith() {
                   ) : (
                     t.icon
                   )}
-                  <span className="text-small font-bold leading-tight">{t.name}</span>
-                  <span className="text-small leading-tight text-ink-2">{t.does}</span>
+                  <span className="text-[0.88rem] font-bold leading-tight">{t.name}</span>
+                  <span className="text-[0.8rem] leading-tight text-ink-2">{t.does}</span>
                 </li>
               ))}
             </ul>

@@ -53,12 +53,12 @@ export function MapVsRide() {
         <Card>
           <p className="eyebrow">A normal map</p>
           <TripSketch />
-          <p className="text-small leading-snug text-ink-2">one line from A to B, every street the same</p>
+          <p className="text-[0.9rem] leading-snug text-ink-2">one line from A to B, every street the same</p>
         </Card>
         <Card>
           <p className="eyebrow">BikeSim</p>
           <TripSketch scored />
-          <p className="text-small leading-snug text-ink-2">the same trip, colored block by block by how stressful it is</p>
+          <p className="text-[0.9rem] leading-snug text-ink-2">the same trip, colored block by block by how stressful it is</p>
         </Card>
       </div>
     </Section>
@@ -80,8 +80,8 @@ export function HowItWorks() {
             {i > 0 && <StepArrow />}
             <Card className="flex flex-1 flex-col items-center gap-1.5 px-3 py-4 text-center">
               <span className="text-accent-ink">{s.icon}</span>
-              <span className="text-body font-bold leading-tight">{s.title}</span>
-              <span className="text-small leading-snug text-ink-2">{s.line}</span>
+              <span className="text-[0.95rem] font-bold leading-tight">{s.title}</span>
+              <span className="text-[0.85rem] leading-snug text-ink-2">{s.line}</span>
             </Card>
           </div>
         ))}
@@ -102,8 +102,8 @@ export function TwoRides() {
         {RIDES.map((r) => (
           <figure key={r.name} className="overflow-hidden rounded-card border border-line bg-surface">
             <Image src={r.src} alt={`A BikeSim ride in ${r.name}`} width={800} height={500} sizes="(min-width: 640px) 400px, 100vw" className="aspect-[16/10] w-full object-cover" />
-            <figcaption className="px-3 py-3 text-small leading-snug text-ink-2">
-              <span className="block text-body font-bold text-ink">{r.name}</span>
+            <figcaption className="px-3 py-3 text-[0.85rem] leading-snug text-ink-2">
+              <span className="block text-[0.95rem] font-bold text-ink">{r.name}</span>
               {r.line}
             </figcaption>
           </figure>
@@ -121,14 +121,14 @@ export function Closing() {
         BikeSim began as RideSim DC at the Civic Tech DC hackathon on October 3, 2026, built on RideScore DC, and its code is open on GitHub.
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-control bg-primary px-6 font-semibold text-primary-ink transition-transform duration-150 hover:opacity-90 active:translate-y-px">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 font-semibold text-primary-ink hover:opacity-90">
           Plan a ride
         </Link>
         <a
           href="https://github.com/william-wei-zhu/bikesim"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-control bg-surface px-5 font-semibold transition-transform duration-150 hover:bg-line active:translate-y-px"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 font-semibold hover:opacity-90"
         >
           <Logo path={siGithub.path} className="size-5" />
           The code on GitHub

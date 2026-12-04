@@ -4,7 +4,7 @@ import { SiteFrame } from "@/components/SiteFrame";
 import { HowItIsBuilt, BuiltWith } from "@/components/about/Architecture";
 import { Closing, Figures, HowItWorks, MapVsRide, TwoRides } from "@/components/about/Story";
 import { CalmFirst, Scoring, StressLevels } from "@/components/about/Stress";
-import { DataSources, Limits } from "@/components/about/Sources";
+import { Crashes, DataSources, Limits } from "@/components/about/Sources";
 
 export const metadata: Metadata = {
   title: "About",
@@ -28,6 +28,7 @@ export default function AboutPage() {
       <Scoring />
       <CalmFirst />
       <TwoRides />
+      <Crashes />
       <DataSources />
       <Limits />
       <HowItIsBuilt />

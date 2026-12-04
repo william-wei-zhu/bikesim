@@ -3,7 +3,7 @@
 export const LTS_COLOR = ["#999", "#1cae6d", "#9bd65a", "#f5a524", "#e5484d"];
 
 
-export function pointsFC(pts: { x: number; y: number }[]): GeoJSON.FeatureCollection {
+export function pointsFC<T extends { x: number; y: number }>(pts: T[]): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",
     features: pts.map((p, i) => ({ type: "Feature", id: i, properties: { ...p }, geometry: { type: "Point", coordinates: [p.x, p.y] } })),

@@ -7,6 +7,7 @@ import { AuthSheet } from "@/components/AuthSheet";
 import { track } from "@/lib/analytics";
 import { LTS_INFO, type Poi } from "@/lib/engine/net";
 import type { Stretch, StretchWhy } from "@/lib/engine/graph";
+import { crashNoun } from "@/lib/engine/crashes";
 import { SearchBox, type Place } from "@/components/SearchBox";
 import { Btn, Card, Segmented, km, rideTime } from "@/components/ui";
 import type { Routes, RouteKind } from "./types";
@@ -179,8 +180,9 @@ export function TripPanel(p: {
                                 {w.source === "records" && w.crashes != null && (
                                   <p className="mt-2 text-[0.8rem] text-ink-2">
                                     {w.crashes > 0
-                                      ? <>{w.crashes} reported crash{w.crashes > 1 ? "es" : ""} on these blocks in 5 years{w.serious + w.fatal > 0 ? `, ${w.serious + w.fatal} serious or fatal` : ""}.</>
-                                      : "No reported crashes on these blocks in 5 years."}
+                                      ? <>{w.crashes} {crashNoun(p.city.crashes?.levels, w.crashes)} on these blocks in 5 years{w.serious + w.fatal > 0 ? `, ${w.serious + w.fatal} serious or fatal` : ""}.</>
+                                      : `No ${crashNoun(p.city.crashes?.levels, 2)} on these blocks in 5 years.`}
+                                    {p.city.crashes && <> Source: <a className="underline" href={p.city.crashes.url} target="_blank" rel="noreferrer">{p.city.crashes.source}</a>.</>}
                                   </p>
                                 )}
                               </>

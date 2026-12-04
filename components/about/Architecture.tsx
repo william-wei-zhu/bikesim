@@ -46,6 +46,7 @@ export function HowItIsBuilt() {
         <Tier name="Open data">
           <Box title="OpenStreetMap" sub="street data from Geofabrik state extracts" />
           <Box title="Official stress maps" sub="published scores for Chicago, Boston and Philadelphia" />
+          <Box title="City crash reports" sub="bike crashes from each city's open data feed" />
         </Tier>
         <Flow label="rerun for each city" />
         <Tier name="The data pipeline">
@@ -57,7 +58,7 @@ export function HowItIsBuilt() {
         <Tier name="Cloud Storage">
           <Box title="Street network" sub="compact binary graph for routing" />
           <Box title="Street tiles" sub="PMTiles read with HTTP range requests" />
-          <Box title="Places and blocks" sub="small JSON files for each city" />
+          <Box title="Places, blocks, crashes" sub="small JSON files for each city" />
         </Tier>
         <Flow label="fetched straight by your browser" />
         <Tier name="In your browser">

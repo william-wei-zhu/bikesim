@@ -1,8 +1,9 @@
 // MapLibre setup: logo-colored basemap, RideSim layers, and state -> paint updates.
 import * as maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
-import { EMPTY_FC, LTS_COLOR } from "./geom";
-import { cityMaxBounds, cityDataBase, type City } from "../cities";
+import { EMPTY_FC, LTS_COLOR, pointsFC } from "./geom";
+import { loadCrashes } from "./crashes";
+import { cityMaxBounds, cityDataBase, cityCrashUrl, type City } from "../cities";
 
 /** Opening tilt: enough for the 3D buildings to read, north up (bearing 0). */
 export const HOME_PITCH = 58;
@@ -24,7 +25,9 @@ export function createMap(container: HTMLElement, city: City, opts: { flat: bool
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   // On phones the trip sheet covers the bottom corner, so the photo button moves to the top, under the step prompt.
-  if (city.aerial) map.addControl(new ImageryControl(), window.matchMedia("(max-width: 767px)").matches ? "top-right" : "bottom-right");
+  const corner = window.matchMedia("(max-width: 767px)").matches ? "top-right" : "bottom-right";
+  if (city.aerial) map.addControl(new ImageryControl(), corner);
+  if (city.crashes) map.addControl(new CrashControl(city), corner);
   if (process.env.NODE_ENV !== "production") (window as unknown as { __rsMap: maplibregl.Map }).__rsMap = map;
   return map;
 }
@@ -55,6 +58,8 @@ export function applyBasemapTheme(map: maplibregl.Map, dark: boolean) {
   set("rs-route-glow", "line-color", dark ? "#1cae6d" : "#082b54");
   set("rs-route-glow", "line-opacity", dark ? 0.18 : 0.22);
   set("rs-route-fast", "line-color", dark ? "#9fb7d6" : "#1d3f68");
+  set("rs-crashes", "circle-stroke-color", dark ? "#06182f" : "#ffffff");
+  set("rs-ride-crashes", "circle-stroke-color", dark ? "#d7e1f1" : "#ffffff");
   for (const l of map.getStyle().layers) {
     const id = l.id;
     if (id.startsWith("rs-")) continue;
@@ -84,6 +89,7 @@ export function pauseImagery(map: maplibregl.Map, paused: boolean) {
   imageryPaused = paused;
   map.getContainer().classList.toggle("rs-aerial-paused", paused);
   setImagery(map, readAerial());
+  setVisible(map, "rs-crashes", !paused && readCrashDots()); // rides show only the markers on the route itself
 }
 
 /** Show or hide the aerial photos. The white 3D buildings turn see-through so the roofs in the photo still show. */
@@ -123,6 +129,60 @@ class ImageryControl implements maplibregl.IControl {
   onRemove() { this.el?.remove(); }
 }
 
+// Reported bike crashes as dots: off unless the visitor turns them on (the stress map is the main view).
+const CRASH_KEY = "rs-crashes";
+const readCrashDots = () => { try { return localStorage.getItem(CRASH_KEY) === "1"; } catch { return false; } };
+const CRASH_COLOR = ["match", ["get", "s"], 2, "#7a0f1c", 1, "#e5484d", "#f5a524"]; // fatal, serious injury, other
+const crashLoads = new WeakMap<maplibregl.Map, Promise<void>>();
+
+/** Fetch the city's crash file the first time the dots are wanted, then show or hide them. */
+function showCrashDots(map: maplibregl.Map, city: City, on: boolean) {
+  const url = cityCrashUrl(city);
+  if (on && url && !crashLoads.has(map)) {
+    crashLoads.set(map, loadCrashes(url)
+      .then((d) => setData(map, "rs-crashes", pointsFC(d.rows.map(([x, y, s, yr]) => ({ x, y, s, yr })))))
+      .catch(() => { crashLoads.delete(map); }));
+  }
+  setVisible(map, "rs-crashes", on && !imageryPaused);
+}
+
+/** Map button that toggles the crash dots; the choice is remembered on this device. */
+class CrashControl implements maplibregl.IControl {
+  private el?: HTMLDivElement;
+  constructor(private city: City) {}
+  onAdd(map: maplibregl.Map) {
+    const el = document.createElement("div");
+    el.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rs-aerial-btn rs-crash-btn";
+    const label = `Reported bike crashes, last 5 years (${this.city.crashes?.source})`;
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    // Lucide "triangle-alert" icon.
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+    const sync = (on: boolean) => { btn.classList.toggle("is-on", on); btn.setAttribute("aria-pressed", String(on)); };
+    sync(readCrashDots());
+    btn.addEventListener("click", () => {
+      const on = !readCrashDots();
+      try { localStorage.setItem(CRASH_KEY, on ? "1" : "0"); } catch { /* storage blocked: toggle still works this visit */ }
+      sync(on);
+      showCrashDots(map, this.city, on);
+      map.getContainer().dispatchEvent(new CustomEvent("rs-crash-dots", { detail: on, bubbles: true }));
+    });
+    el.appendChild(btn);
+    this.el = el;
+    return el;
+  }
+  onRemove() { this.el?.remove(); }
+}
+
+/** Markers for the serious and fatal crashes beside the route being ridden: flat discs on the road. */
+export function setRideCrashes(map: maplibregl.Map, crashes: { pos: [number, number]; sev: number }[] | null) {
+  setData(map, "rs-ride-crashes", crashes ? pointsFC(crashes.map((c) => ({ x: c.pos[0], y: c.pos[1], s: c.sev }))) : EMPTY_FC);
+  setVisible(map, "rs-ride-crashes", !!crashes);
+}
+
 /** Add all RideSim sources and layers. Call once after the style loads. */
 export function addLayers(map: maplibregl.Map, city: City) {
   const firstLabel = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
@@ -158,6 +218,16 @@ export function addLayers(map: maplibregl.Map, city: City) {
       "fill-extrusion-vertical-gradient": true,
     },
   });
+  if (city.crashes) {
+    map.addSource("rs-crashes", { type: "geojson", data: EMPTY_FC, attribution: `Bike crashes: ${city.crashes.source}` });
+    map.addSource("rs-ride-crashes", { type: "geojson", data: EMPTY_FC });
+    // Dots sit under the route so a planned trip still reads first.
+    map.addLayer({ id: "rs-crashes", type: "circle", source: "rs-crashes", layout: { visibility: "none" },
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, ["match", ["get", "s"], 2, 5, 1, 3.5, 2], 16, ["match", ["get", "s"], 2, 11, 1, 8, 5]],
+        "circle-color": CRASH_COLOR as never, "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1,
+      } });
+  }
   map.addLayer({ id: "rs-route-fast", type: "line", source: "rs-route-fast", layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": "#1d3f68", "line-width": 3, "line-dasharray": [1, 2], "line-opacity": 0.75 } });
   // A soft shadow under the route lifts it off the map so it reads first.
@@ -168,6 +238,18 @@ export function addLayers(map: maplibregl.Map, city: City) {
   // The route is colored by stress along its length (line-gradient set per route in setRouteGradient).
   map.addLayer({ id: "rs-route", type: "line", source: "rs-route", layout: { "line-cap": "round", "line-join": "round" },
     paint: { "line-color": "#1cae6d", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 5, 16, 10] } });
+  if (city.crashes) {
+    // Ride markers lie flat on the road and keep a fixed size on the ground (about 3 m across the lane),
+    // so they read as paint on the street, not as signs standing in the rider's way.
+    const px20 = 3 / ((78271.5 * Math.cos((city.center[1] * Math.PI) / 180)) / 2 ** 20); // 3 m radius in pixels at zoom 20
+    map.addLayer({ id: "rs-ride-crashes", type: "circle", source: "rs-ride-crashes", layout: { visibility: "none" },
+      paint: {
+        "circle-pitch-alignment": "map", "circle-pitch-scale": "map",
+        "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 14, px20 / 64, 20, px20],
+        "circle-color": CRASH_COLOR as never, "circle-opacity": 0.55, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2, "circle-stroke-opacity": 0.85,
+      } });
+    showCrashDots(map, city, readCrashDots());
+  }
   setImagery(map, readAerial());
 }
 

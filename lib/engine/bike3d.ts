@@ -305,6 +305,8 @@ export interface BikeOverlay {
   setState(lts: number, moving: boolean, headingDeg: number, steerDeg?: number): void;
   /** Look around exactly like the Street View camera (yaw > 0 = right, pitch > 0 = up); the rider stays put on the road. */
   setLook(yawDeg: number, pitchDeg: number): void;
+  /** Crash markers on the road near the rider, in metres from the camera: right of the travel direction, and ahead. */
+  setMarkers(marks: { right: number; ahead: number; sev: number }[]): void;
   destroy(): void;
 }
 
@@ -333,6 +335,18 @@ export function createBikeOverlay(host: HTMLElement, style: RiderStyle = "male",
     camera.rotation.x = ((basePitchDeg + look.pitch) * Math.PI) / 180;
   };
   aim();
+  // Crash markers: flat discs lying on the road (never upright, never animated), faded in with distance.
+  const MARK_FAR_M = 60, MARK_FADE_M = 18;
+  const disc = new THREE.CircleGeometry(1.5, 40), rim = new THREE.RingGeometry(1.5, 1.68, 40);
+  const marks = Array.from({ length: 6 }, () => {
+    const g = new THREE.Group();
+    const fill = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    const edge = new THREE.Mesh(rim, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+    g.add(fill, edge);
+    g.rotation.x = -Math.PI / 2; g.position.y = 0.03; g.visible = false; g.renderOrder = -1;
+    scene.add(g);
+    return { g, fill: fill.material, edge: edge.material };
+  });
   const state = { lts: 1, moving: false, heading: 0, prevHeading: 0, at: 0, steer: 0 };
   let steer = 0; // eased rider yaw, degrees
   let last = performance.now(), raf = 0, dirty = true, settle = 0;
@@ -377,6 +391,19 @@ export function createBikeOverlay(host: HTMLElement, style: RiderStyle = "male",
       state.steer = Math.max(-MAX_STEER_DEG, Math.min(MAX_STEER_DEG, steerDeg));
     },
     setLook(yawDeg, pitchDeg) { look.yaw = yawDeg; look.pitch = pitchDeg; aim(); dirty = true; },
-    destroy() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
+    setMarkers(list) {
+      const near = list.filter((m) => m.ahead > 1 && m.ahead < MARK_FAR_M && Math.abs(m.right) < 30);
+      marks.forEach((m, i) => {
+        const c = near[i];
+        if (m.g.visible !== !!c) dirty = true;
+        m.g.visible = !!c;
+        if (!c) return;
+        m.g.position.set(c.right, 0.03, -c.ahead);
+        const a = Math.min(1, (MARK_FAR_M - c.ahead) / MARK_FADE_M);
+        m.fill.color.setHex(c.sev === 2 ? 0x7a0f1c : 0xe5484d);
+        m.fill.opacity = 0.5 * a; m.edge.opacity = 0.8 * a;
+      });
+    },
+    destroy() { cancelAnimationFrame(raf); ro.disconnect(); disc.dispose(); rim.dispose(); renderer.dispose(); canvas.remove(); },
   };
 }

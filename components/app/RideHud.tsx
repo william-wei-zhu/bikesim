@@ -9,10 +9,12 @@ import { cn } from "@/lib/utils";
 
 const COLORS = ["", "bg-lts1", "bg-lts2", "bg-lts3", "bg-lts4"];
 
-export function RideHud({ net, frame, playing, view, views, onView, onPlayPause, onSeek, onSpeed, onExit, noPhotos }: {
+export function RideHud({ net, frame, playing, view, views, onView, onPlayPause, onSeek, onSpeed, onExit, noPhotos, note }: {
   net: Net; frame: RideFrame; playing: boolean; view: View; views: { value: View; label: string }[];
   onView: (v: View) => void; onPlayPause: () => void; onSeek: (f: number) => void; onSpeed: (s: number) => void; onExit: () => void;
   noPhotos: boolean;
+  /** A short line about the spot the rider is passing (a reported crash marker), or null. */
+  note: string | null;
 }) {
   const [speed, setSpeed] = useState("1");
   const [collapsed, setCollapsed] = useState(true); // start compact so the view is nearly full screen
@@ -25,6 +27,14 @@ export function RideHud({ net, frame, playing, view, views, onView, onPlayPause,
           No street photos on this stretch
         </div>
       )}
+      {/* Says what the marker on the road is; announced politely, gone once the rider has passed. */}
+      <div aria-live="polite" className={cn("pointer-events-none absolute left-1/2 z-20 -translate-x-1/2", noPhotos && view === "street" ? "bottom-20" : "bottom-6")}>
+        {note && (
+          <p className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-paper px-4 py-2 text-[0.8rem] font-semibold shadow-panel animate-in fade-in duration-300">
+            <span className="size-2.5 shrink-0 rounded-full bg-lts4" aria-hidden />{note}
+          </p>
+        )}
+      </div>
       {collapsed && (
         // Minimal pill so the view is almost full screen; tap expand to bring the controls back.
         <div className="absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full border border-line bg-paper py-1.5 pl-2 pr-1.5 shadow-panel md:left-4 md:top-4">

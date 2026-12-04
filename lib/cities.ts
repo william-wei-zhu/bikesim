@@ -29,8 +29,9 @@ export interface City {
   stress: { name: string; url: string; by?: string };
   /** What the per-block facts come from, for the "estimated" note: "DDOT's street records". */
   records: string;
-  /** True when blocks.json carries 5-year crash counts. */
-  crashes: boolean;
+  /** The city's reported bike crashes (crashes-<asOf>.json beside the street data), or null where no open
+   *  point-level feed exists yet. DC's blocks.json still carries RideScore DC's own 5-year counts. */
+  crashes: CityCrashes | null;
   /** Search suggestion label for transit stations ("Metro" in DC). */
   transit: string;
   /** Build date of the city's street data; part of its URL so a rebuild never meets a stale cache. */
@@ -38,6 +39,15 @@ export interface City {
   examples: { label: string; from: CityPlace; to: CityPlace }[];
   /** Free public aerial photo tiles for the city, if any. */
   aerial?: { tiles: string; bounds: [number, number, number, number]; attribution: string };
+}
+
+/** A city's open crash feed, as built by `bikesim-data crashes` (pipeline/cities.toml holds the query). */
+export interface CityCrashes {
+  /** Last day covered; part of the file name so a refresh never meets a stale cache. */
+  asOf: string;
+  source: string; url: string; license: string;
+  /** What the feed records: every reported crash, or only crashes with an injury. */
+  levels: "all" | "injury";
 }
 
 // Stress scored by BikeSim from OpenStreetMap tags (pipeline/src/bikesim_data/lts.py); explained on the About page.
@@ -54,8 +64,8 @@ const p = (label: string, y: number, x: number): CityPlace => ({ label, x, y });
 const trip = (from: CityPlace, to: CityPlace) => ({ label: `${from.label} to ${to.label}`, from, to });
 
 /** Cities with OSM-based stress share these values. */
-function osmCity(c: Omit<City, "stress" | "records" | "crashes" | "live" | "zoom" | "aerial"> & Partial<Pick<City, "stress" | "records" | "zoom">>): City {
-  return { stress: OSM_LTS, records: OSM_RECORDS, crashes: false, live: true, zoom: 13.4, aerial: usgs(c.box), ...c };
+function osmCity(c: Omit<City, "stress" | "records" | "crashes" | "live" | "zoom" | "aerial"> & Partial<Pick<City, "stress" | "records" | "zoom" | "crashes">>): City {
+  return { stress: OSM_LTS, records: OSM_RECORDS, crashes: null, live: true, zoom: 13.4, aerial: usgs(c.box), ...c };
 }
 
 export const CITIES: City[] = [
@@ -66,7 +76,8 @@ export const CITIES: City[] = [
     box: [-77.12, 38.79, -76.909, 38.996],
     searchHint: ", Washington, DC", searchWords: ["washington", "dc", "district of columbia"],
     stress: { name: "RideScore DC", url: "https://ridescoredc.com", by: "Civic Tech DC" },
-    records: "DDOT's street records", crashes: true, transit: "Metro", data: "2026-10-06",
+    records: "DDOT's street records",
+    crashes: { asOf: "2026-12-03", source: "DDOT Crashes in DC", url: "https://opendata.dc.gov/datasets/crashes-in-dc", license: "CC BY 4.0", levels: "all" }, transit: "Metro", data: "2026-10-06",
     examples: [
       trip(p("Petworth", 38.9413, -77.0247), p("The Wharf", 38.8786, -77.0236)),
       trip(p("Anacostia", 38.8625, -76.9952), p("Eastern Market", 38.8862, -76.9963)),
@@ -109,6 +120,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "san-francisco", emoji: "🌉", color: "#ff6f3c", name: "San Francisco", short: "SF", state: "CA", center: [-122.4194, 37.7793],
     box: [-122.52, 37.70, -122.35, 37.84], searchHint: ", San Francisco, CA", searchWords: ["san francisco", "sf"], transit: "BART", data: "2026-10-15",
+    crashes: { asOf: "2026-12-03", source: "SFDPH and SFPD injury crash reports", url: "https://data.sf.gov/d/ubvf-ztfx", license: "Public domain (PDDL)", levels: "injury" },
     examples: [
       trip(p("The Mission", 37.7599, -122.4148), p("Ferry Building", 37.7955, -122.3937)),
       trip(p("Golden Gate Park", 37.7694, -122.4862), p("Civic Center", 37.7793, -122.4176)),
@@ -128,6 +140,7 @@ export const CITIES: City[] = [
     slug: "chicago", emoji: "🍕", color: "#2b7de9", name: "Chicago", short: "Chicago", state: "IL", center: [-87.6298, 41.8818],
     box: [-87.94, 41.64, -87.52, 42.03], searchHint: ", Chicago, IL", searchWords: ["chicago"], transit: "L", data: "2026-10-15",
     stress: { name: "Cook County LTS 2023", url: "https://gis.cookcountyil.gov/traditional/rest/services/DOTH_expanded/MapServer/14", by: "Cook County DOTH" }, records: "Cook County's stress map",
+    crashes: { asOf: "2026-12-03", source: "City of Chicago traffic crash reports", url: "https://data.cityofchicago.org/d/85ca-t3if", license: "City of Chicago terms of use", levels: "all" },
     examples: [
       trip(p("Wicker Park", 41.9088, -87.6796), p("The Loop", 41.8827, -87.6278)),
       trip(p("Logan Square", 41.9231, -87.7093), p("Lincoln Park Zoo", 41.9211, -87.6340)),
@@ -221,3 +234,5 @@ export function cityMaxBounds(c: City): [[number, number], [number, number]] {
 /** Where each city's street data lives: network.bin, streets.pmtiles, blocks.json, pois.json, meta.json. */
 const DATA_ROOT = process.env.NEXT_PUBLIC_DATA_BASE || "https://storage.googleapis.com/bikesim-data";
 export const cityDataBase = (c: City) => `${DATA_ROOT}/${c.slug}/${c.data}`;
+/** The city's crash file, or null where it has none. */
+export const cityCrashUrl = (c: City) => (c.crashes ? `${cityDataBase(c)}/crashes-${c.crashes.asOf}.json` : null);

@@ -6,8 +6,9 @@ import { ArrowDown, ArrowLeft } from "lucide-react";
 import type * as maplibregl from "maplibre-gl";
 import { loadNet, loadPois, loadBlocks, distM, nearestNode, edgeName, edgeMid, COMMUTER_LTS, type Net, type Poi, type BlockInfo } from "@/lib/engine/net";
 import { routePair, routeLine, stretches as toStretches, explainStretch, type Stretch, type StretchWhy } from "@/lib/engine/graph";
-import { createMap, addLayers, applyBasemapTheme, pauseImagery, applyPaint, setRouteGradient, setData, setEndpoints, setGhostPin, cityView, HOME_PITCH } from "@/lib/engine/map";
-import { cityDataBase, type City } from "@/lib/cities";
+import { createMap, addLayers, applyBasemapTheme, pauseImagery, applyPaint, setRouteGradient, setData, setEndpoints, setGhostPin, setRideCrashes, cityView, HOME_PITCH } from "@/lib/engine/map";
+import { loadCrashes, withCrashCounts, routeCrashCount, crashesAlongRoute, type CrashData, type CrashCount, type RouteCrash } from "@/lib/engine/crashes";
+import { cityDataBase, cityCrashUrl, type City } from "@/lib/cities";
 import type { BikeLayer, BikeOverlay } from "@/lib/engine/bike3d";
 import { lineFC, EMPTY_FC } from "@/lib/engine/geom";
 import { createStreetView, streetViewZoom, streetViewHfov, STREETVIEW_BASE_PITCH, type StreetViewHandle } from "@/lib/engine/streetview";
@@ -128,6 +129,19 @@ export default function MapApp({ city }: { city: City }) {
       hostile_km: Math.round(routes.fastest.byLts[4] / 100) / 10, calm_route_km: Math.round(routes.calm.lengthM / 100) / 10 });
   }, [routes, city]);
   const ok = routes && "calm" in routes ? routes : null;
+  // The city's reported bike crashes load once a trip is planned (small file), ready for the ride and the finish card.
+  const crashLoad = useRef<Promise<CrashData | null>>(Promise.resolve(null));
+  const crashData = useRef<CrashData | null>(null);
+  const crashAsked = useRef(false);
+  useEffect(() => {
+    const url = cityCrashUrl(city);
+    if (!ok || !url || crashAsked.current) return;
+    crashAsked.current = true;
+    crashLoad.current = loadCrashes(url).then((d) => (crashData.current = d)).catch(() => { crashAsked.current = false; return null; });
+  }, [ok, city]);
+  const [rideNote, setRideNote] = useState<string | null>(null);
+  const noteAt = useRef(-1);
+  const rideMarks = useRef(0);
   // The route being ridden, and the other one (shown dotted for comparison).
   const chosen = ok ? (kind === "short" ? ok.fastest : ok.calm) : null;
   const other = ok ? (kind === "short" ? ok.calm : ok.fastest) : null;
@@ -145,6 +159,12 @@ export default function MapApp({ city }: { city: City }) {
   }, [mapReady, dark, city]);
   useEffect(() => { if (layersAdded.current && mapRef.current) applyBasemapTheme(mapRef.current, dark); }, [dark]);
   useEffect(() => { if (layersAdded.current && mapRef.current) pauseImagery(mapRef.current, riding); }, [riding]);
+  useEffect(() => {
+    const el = mapRef.current?.getContainer(); if (!el || !mapReady) return;
+    const onDots = (e: Event) => track("crash_layer_toggled", { city: city.slug, on: (e as CustomEvent<boolean>).detail });
+    el.addEventListener("rs-crash-dots", onDots);
+    return () => el.removeEventListener("rs-crash-dots", onDots);
+  }, [mapReady, city]);
 
   useEffect(() => {
     const map = mapRef.current; if (!map || !layersAdded.current || !net) return;
@@ -223,7 +243,9 @@ export default function MapApp({ city }: { city: City }) {
   const stopRide = useCallback(() => {
     rideRef.current?.stop(); rideRef.current = null;
     setRideFrame(null); setRidePlaying(false); setRiding(false);
+    setRideNote(null); noteAt.current = -1;
     const map = mapRef.current;
+    if (map) setRideCrashes(map, null);
     if (map?.getLayer("rs-bike")) map.removeLayer("rs-bike");
     bikeRef.current = null;
     if (map && from && to) map.fitBounds([[Math.min(from.x, to.x), Math.min(from.y, to.y)], [Math.max(from.x, to.x), Math.max(from.y, to.y)]], { padding: 100, pitch: HOME_PITCH, bearing: 0, duration: 1000 });
@@ -233,7 +255,7 @@ export default function MapApp({ city }: { city: City }) {
   const endRef = useRef<() => void>(() => {});
   useEffect(() => { endRef.current = () => {
     stopRide(); setFinished(kind);
-    track("ride_finished", { city: city.slug, route: kind });
+    track("ride_finished", { city: city.slug, route: kind, crash_markers: rideMarks.current });
     const map = mapRef.current;
     if (map && line) {
       const xs = line.coords.map((c) => c[0]), ys = line.coords.map((c) => c[1]);
@@ -252,10 +274,30 @@ export default function MapApp({ city }: { city: City }) {
     if (!map || !line_) return;
     rideRef.current?.stop();
     setView(startView);
+    // Serious and fatal crashes reported beside this route become flat markers on the road (both ride views).
+    const marks: RouteCrash[] = crashData.current ? crashesAlongRoute(line_.coords, crashData.current.rows) : [];
+    rideMarks.current = marks.length;
+    if (city.crashes) setRideCrashes(map, marks);
+    const kx = 111_320 * Math.cos((line_.coords[0][1] * Math.PI) / 180), ky = 110_540;
     const r = new Ride(map, line_.coords, line_.segEdge, (f) => {
       setRideFrame(f);
       const street = streetRef.current;
       street?.follow(f.distM, f.aim);
+      if (marks.length) {
+        // Name the marker the rider is passing; in Street View, also place the nearby ones on the photo's road.
+        const at = marks.findIndex((m) => Math.abs(m.distM - f.distM) < 20);
+        if (at !== noteAt.current) {
+          noteAt.current = at;
+          setRideNote(at < 0 ? null : `${marks[at].sev === 2 ? "Fatal" : "Serious-injury"} bike crash reported here, ${marks[at].year}`);
+        }
+        if (street && overlayRef.current) {
+          const h = (street.heading() * Math.PI) / 180, sin = Math.sin(h), cos = Math.cos(h);
+          overlayRef.current.setMarkers(marks.filter((m) => m.distM > f.distM - 5 && m.distM < f.distM + 70).map((m) => {
+            const dx = (m.pos[0] - f.pos[0]) * kx, dy = (m.pos[1] - f.pos[1]) * ky;
+            return { right: dx * cos - dy * sin, ahead: dx * sin + dy * cos, sev: m.sev };
+          }));
+        }
+      }
       const lts = f.edgeIdx >= 0 ? net!.elts[f.edgeIdx] : 1;
       bikeRef.current?.setPose(f.pos, f.heading, lts, true);
       overlayRef.current?.setState(lts, true, f.heading, street ? ((f.aim - street.heading() + 540) % 360) - 180 : 0);
@@ -279,7 +321,7 @@ export default function MapApp({ city }: { city: City }) {
     window.setTimeout(() => setIntro(null), 1900);
     map.flyTo({ center: line_.coords[0], zoom: 17.8, pitch: 74, duration: 1500 });
     window.setTimeout(() => { if (rideRef.current === r) r.play(); }, 1550);
-  }, [line, net]);
+  }, [line, net, city]);
 
   /** May this ride use Street View? Resolves to the view to ride in, or null if the rider closed the sign-in sheet. */
   const askStreetView = useCallback(async (): Promise<View | null> => {
@@ -350,12 +392,31 @@ export default function MapApp({ city }: { city: City }) {
   }, [toast, city]);
 
   // "Why is this stretch hostile?": the city's block facts, loaded on the first tap.
+  // Where the city publishes bike crashes, their per-block counts join the facts (see lib/engine/crashes.ts).
   const blocksRef = useRef<Promise<BlockInfo[]> | null>(null);
+  const getBlocks = useCallback(() => {
+    blocksRef.current ??= Promise.all([loadBlocks(cityDataBase(city)), crashLoad.current])
+      .then(([blocks, crashes]) => (crashes ? withCrashCounts(blocks, crashes) : blocks))
+      .catch((e) => { blocksRef.current = null; throw e; });
+    return blocksRef.current;
+  }, [city]);
   const explain = useCallback(async (s: Stretch): Promise<StretchWhy> => {
     if (!net) throw new Error("no network");
-    blocksRef.current ??= loadBlocks(cityDataBase(city)).catch((e) => { blocksRef.current = null; throw e; });
-    return explainStretch(net, s, await blocksRef.current, city.records);
-  }, [net, city]);
+    return explainStretch(net, s, await getBlocks(), city.records);
+  }, [net, city, getBlocks]);
+
+  // The finish card compares reported crashes on the two routes' blocks.
+  const [finishCrashes, setFinishCrashes] = useState<{ ridden: CrashCount; other: CrashCount; of: typeof ok; kind: RouteKind } | null>(null);
+  useEffect(() => {
+    if (!finished || !net || !ok || !city.crashes) return;
+    let stale = false;
+    getBlocks().then((blocks) => {
+      const [a, b] = finished === "short" ? [ok.fastest, ok.calm] : [ok.calm, ok.fastest];
+      const ridden = routeCrashCount(net, a, blocks), other = routeCrashCount(net, b, blocks);
+      if (!stale && ridden && other) setFinishCrashes({ ridden, other, of: ok, kind: finished });
+    }).catch(() => { /* the card works without the crash line */ });
+    return () => { stale = true; };
+  }, [finished, net, ok, city, getBlocks]);
 
   const flyToStretch = useCallback((s: Stretch) => {
     if (!net) return;
@@ -432,7 +493,7 @@ export default function MapApp({ city }: { city: City }) {
             setPick={setPick} awaiting={awaiting} onRide={() => beginRide()} onFlyTo={flyToStretch} onShare={shareRide} explain={explain} />
         )}
         {net && riding && rideFrame && (
-          <RideHud net={net} frame={rideFrame} playing={ridePlaying} view={view} views={VIEWS} onView={switchView} noPhotos={noPhotos}
+          <RideHud net={net} frame={rideFrame} playing={ridePlaying} view={view} views={VIEWS} onView={switchView} noPhotos={noPhotos} note={rideNote}
             onPlayPause={() => { const r = rideRef.current; if (!r) return; if (r.playing) { r.pause(); setRidePlaying(false); } else { r.play(); setRidePlaying(true); } }}
             onSeek={(f) => rideRef.current?.seek(f)}
             onSpeed={(s) => { if (rideRef.current) rideRef.current.speed = s; }}
@@ -440,6 +501,7 @@ export default function MapApp({ city }: { city: City }) {
         )}
         {net && !riding && finished && ok && (
           <FinishCard kind={finished} ridden={finished === "short" ? ok.fastest : ok.calm} other={finished === "short" ? ok.calm : ok.fastest}
+            crashes={finishCrashes && finishCrashes.of === ok && finishCrashes.kind === finished ? finishCrashes : null} crashSource={city.crashes}
             onRideOther={() => { const k: RouteKind = finished === "short" ? "calm" : "short"; setKind(k); beginRide(routeLine(net, k === "short" ? ok.fastest : ok.calm)); }}
             onRideAgain={() => beginRide()} onShare={shareRide} onClose={() => setFinished(null)} />
         )}

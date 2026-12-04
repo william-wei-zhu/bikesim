@@ -116,6 +116,8 @@ h1, h2, h3, .font-display {
   border-radius: 11px;
 }
 .rs-aerial-paused .maplibregl-ctrl-group:has(.rs-aerial-btn) { display: none; }
+/* Crash dots toggle shares the photo button's look; filled red when on so it reads as the dots' own color. */
+.maplibregl-ctrl-group button.rs-aerial-btn.rs-crash-btn.is-on { background: #e5484d; color: #ffffff; }
 @media (max-width: 767px) {
   .maplibregl-ctrl-top-right { top: 64px; }
 }

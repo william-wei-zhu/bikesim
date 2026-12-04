@@ -1,14 +1,18 @@
 "use client";
 import { ArrowRight, Bike, RotateCcw, Share2, X } from "lucide-react";
 import type { Route } from "@/lib/engine/graph";
+import { crashNoun, type CrashCount } from "@/lib/engine/crashes";
+import type { CityCrashes } from "@/lib/cities";
 import { BIKE_KMH, km, rideTime } from "@/components/ui";
 import type { RouteKind } from "./types";
 
 const BAR = ["", "bg-lts1", "bg-lts2", "bg-lts3", "bg-lts4"];
 
 /** End of a ride: what it felt like, and the other route as the obvious next ride. */
-export function FinishCard({ kind, ridden, other, onRideOther, onRideAgain, onShare, onClose }: {
+export function FinishCard({ kind, ridden, other, crashes, crashSource, onRideOther, onRideAgain, onShare, onClose }: {
   kind: RouteKind; ridden: Route; other: Route;
+  /** Reported bike crashes on the blocks of each route, where the city publishes them. */
+  crashes: { ridden: CrashCount; other: CrashCount } | null; crashSource: CityCrashes | null;
   onRideOther: () => void; onRideAgain: () => void; onShare: () => void; onClose: () => void;
 }) {
   const hostile = ridden.byLts[4];
@@ -42,6 +46,13 @@ export function FinishCard({ kind, ridden, other, onRideOther, onRideAgain, onSh
             <div key={l} className={BAR[l]} style={{ width: `${(ridden.byLts[l] / ridden.lengthM) * 100}%` }} />
           ))}
         </div>
+
+        {crashes && (crashes.ridden.crashes > 0 || (!same && crashes.other.crashes > 0)) && (
+          <p className="mt-3 text-[0.85rem] text-ink-2">
+            <span className="font-semibold text-ink">{crashes.ridden.crashes}</span> {crashNoun(crashSource?.levels, crashes.ridden.crashes)} on the blocks you rode, in 5 years
+            {!same && <>; <span className="font-semibold text-ink">{crashes.other.crashes}</span> on the {kind === "short" ? "lowest-stress" : "shortest"} route</>}.
+          </p>
+        )}
 
         {calmer && (
           <div className="mt-3 rounded-card border border-line bg-surface p-3 md:mt-4 md:p-4">

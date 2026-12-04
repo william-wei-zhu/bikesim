@@ -33,6 +33,21 @@ default_mph = 20
 arterial_mph = 25   # SDOT 2019: 20 mph non-arterial, 25 mph arterial unless posted
 pbf = "https://download.geofabrik.de/north-america/us/washington-latest.osm.pbf"
 
+# Collisions involving a cyclist (SDOT). Severity is the worst in the collision; locations are general (block or intersection).
+[city.seattle.crashes]
+kind = "arcgis"
+url = "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/SDOT_Collisions_All_Years_1/FeatureServer/0"
+where = "PEDCYLCOUNT > 0 AND INCDATE >= DATE '{since}'"
+lon = "_x"
+lat = "_y"
+date = "INCDATE"
+fatal = ["FATALITIES"]
+serious = ["SERIOUSINJURIES"]
+levels = "all"
+source = "SDOT Collisions"
+source_url = "https://data-seattlecitygis.opendata.arcgis.com/datasets/SeattleCityGIS::sdot-collisions-all-years"
+license = "City of Seattle open data (verify before publishing)"
+
 [city.portland]
 name = "Portland"
 box = [-122.84, 45.43, -122.47, 45.66]
@@ -101,11 +116,44 @@ box = [-97.94, 30.10, -97.56, 30.52]
 default_mph = 25   # Austin 2020: residential default lowered to 25
 pbf = "https://download.geofabrik.de/north-america/us/texas-latest.osm.pbf"
 
+# TxDOT crash reports with a bicycle among the units (Austin Vision Zero). Severity is the cyclist's own.
+[city.austin.crashes]
+kind = "socrata"
+url = "https://data.austintexas.gov/resource/y2wy-tgr5.json"
+where = "units_involved like '%Bicycle%' AND crash_timestamp >= '{since}'"
+lon = "longitude"
+lat = "latitude"
+date = "crash_timestamp"
+fatal = ["bicycle_death_count"]
+serious = ["bicycle_serious_injury_count"]
+levels = "all"
+source = "Austin crash report data (TxDOT CRIS)"
+source_url = "https://data.austintexas.gov/d/y2wy-tgr5"
+license = "Public domain"
+
 [city.pittsburgh]
 name = "Pittsburgh"
 box = [-80.10, 40.36, -79.86, 40.51]
 default_mph = 25   # Pennsylvania urban district default
 pbf = "https://download.geofabrik.de/north-america/us/pennsylvania-latest.osm.pbf"
+
+# PennDOT reportable crashes with a cyclist in Allegheny County (WPRDC), clipped to the city box.
+[city.pittsburgh.crashes]
+kind = "ckan"
+url = "https://data.wprdc.org/api/3/action/datastore_search_sql"
+resource = "2c13021f-74a9-4289-a1e5-fe0472c89881"
+where = "\"BICYCLE_COUNT\" > 0 AND \"CRASH_YEAR\" >= 2020"
+lon = "DEC_LONG"
+lat = "DEC_LAT"
+year = "CRASH_YEAR"
+month = "CRASH_MONTH"
+years = [2020, 2024]
+fatal = ["BICYCLE_DEATH_COUNT"]
+serious = ["BICYCLE_MAJ_INJ_COUNT"]
+levels = "all"
+source = "PennDOT crash data via WPRDC"
+source_url = "https://data.wprdc.org/dataset/allegheny-county-crash-data"
+license = "CC0"
 
 [city.boston]
 name = "Boston"
@@ -124,6 +172,20 @@ default_mph = 25
 arterial_mph = 25   # NYC 2014: 25 mph citywide default unless posted
 pbf = "https://download.geofabrik.de/north-america/us/new-york-latest.osm.pbf"
 
+# Crashes where a cyclist was injured or killed (NYPD). No serious-injury split; uninjured cyclists are not counted.
+[city.new-york.crashes]
+kind = "socrata"
+url = "https://data.cityofnewyork.us/resource/h9gi-nx95.json"
+where = "(number_of_cyclist_injured > 0 OR number_of_cyclist_killed > 0) AND crash_date >= '{since}'"
+lon = "longitude"
+lat = "latitude"
+date = "crash_date"
+fatal = ["number_of_cyclist_killed"]
+levels = "injury"
+source = "NYPD Motor Vehicle Collisions"
+source_url = "https://data.cityofnewyork.us/d/h9gi-nx95"
+license = "NYC Open Data terms of use (verify before publishing)"
+
 [city.philadelphia]
 name = "Philadelphia"
 box = [-75.28, 39.87, -74.96, 40.14]
@@ -132,6 +194,23 @@ pbf = "https://download.geofabrik.de/north-america/us/pennsylvania-latest.osm.pb
 # DVRPC LTS Network (catalog.dvrpc.org, dvrpc/gis-lts-calc); one feature per link direction. Fetch with
 # uv run python scripts/fetch_arcgis.py https://arcgis.dvrpc.org/portal/rest/services/transportation/lts_network/FeatureServer/0 sources/philadelphia/dvrpc_lts.geojson --box -75.28 39.87 -74.96 40.14 --fields no,fromnodeno,tonodeno,typeno,bike_facility,lts
 overrides = [{ name = "DVRPC LTS Network", path = "sources/philadelphia/dvrpc_lts.geojson", lts = "lts", join = "spatial" }]
+
+# PennDOT reportable crashes (injury or a towed vehicle) with a cyclist, published a year at a time without the day.
+[city.philadelphia.crashes]
+kind = "arcgis"
+url = "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/collision_crash_2020_2024/FeatureServer/0"
+where = "bicycle_count > 0"
+lon = "dec_longitude"
+lat = "dec_latitude"
+year = "crash_year"
+month = "crash_month"
+years = [2020, 2024]
+fatal = ["bicycle_death_count"]
+serious = ["bicycle_susp_serious_inj_count"]
+levels = "all"
+source = "PennDOT crash data via OpenDataPhilly"
+source_url = "https://opendataphilly.org/datasets/crashes/"
+license = "City of Philadelphia license, provided as is"
 
 [city.minneapolis]
 name = "Minneapolis"
@@ -145,3 +224,19 @@ name = "Denver"
 box = [-105.11, 39.61, -104.60, 39.91]
 default_mph = 20   # Denver: 20 mph residential default; arterials posted
 pbf = "https://download.geofabrik.de/north-america/us/colorado-latest.osm.pbf"
+
+# Denver Police crash reports with a bicycle. Severity is left out on purpose: the feed lists no fatal bike crash in
+# five years and marks the likely ones "under investigation" with blank counts, so its severity fields can't be trusted.
+# The city plans to replace this dataset (announced for the end of 2026), so expect the URL to change.
+[city.denver.crashes]
+kind = "arcgis"
+url = "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_CRIME_TRAFFICACCIDENTS5YR_P/FeatureServer/325"
+where = "bicycle_ind > 0 AND first_occurrence_date >= DATE '{since}'"
+lon = "geo_lon"
+lat = "geo_lat"
+date = "first_occurrence_date"
+fatal = []
+levels = "all"
+source = "Denver Police traffic accident reports"
+source_url = "https://opendata-geospatialdenver.hub.arcgis.com/datasets/db00bd99ea534d8987e0913a191ebe19"
+license = "City and County of Denver open data disclaimer (verify before publishing)"

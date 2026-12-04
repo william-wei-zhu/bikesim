@@ -146,22 +146,28 @@ function showCrashDots(map: maplibregl.Map, city: City, on: boolean) {
   setVisible(map, "rs-crashes", on && !imageryPaused);
 }
 
-/** Map button that toggles the crash dots; the choice is remembered on this device. */
+/** A labelled switch on the map, "Bike crashes", that shows every reported crash as a dot, with a legend while on.
+ *  A word and a switch, because an icon alone did not say what it does. The choice is remembered on this device. */
 class CrashControl implements maplibregl.IControl {
   private el?: HTMLDivElement;
   constructor(private city: City) {}
   onAdd(map: maplibregl.Map) {
+    const c = this.city.crashes!;
     const el = document.createElement("div");
-    el.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    el.className = "maplibregl-ctrl rs-crash-ctrl";
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "rs-aerial-btn rs-crash-btn";
-    const label = `Reported bike crashes, last 5 years (${this.city.crashes?.source})`;
-    btn.title = label;
-    btn.setAttribute("aria-label", label);
-    // Lucide "triangle-alert" icon.
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
-    const sync = (on: boolean) => { btn.classList.toggle("is-on", on); btn.setAttribute("aria-pressed", String(on)); };
+    btn.className = "rs-crash-pill";
+    btn.setAttribute("role", "switch");
+    btn.title = `Show reported bike crashes on the map (${c.source})`;
+    btn.innerHTML = '<span class="rs-crash-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Bike crashes</span><span class="rs-switch" aria-hidden="true"><i></i></span>';
+    const legend = document.createElement("p");
+    legend.className = "rs-crash-legend";
+    const key = (color: string, name: string) => `<span><i style="background:${color}"></i>${name}</span>`;
+    legend.innerHTML = (c.severity === "none" ? key("#f5a524", "Reported crash")
+      : key("#7a0f1c", "Fatal") + (c.severity === "fatal" ? "" : key("#e5484d", "Serious injury")) + key("#f5a524", "Other"))
+      + `<span class="rs-crash-when">Reported, ${c.asOf.slice(0, 4) === String(new Date().getFullYear()) ? "last 5 years" : `${Number(c.asOf.slice(0, 4)) - 4} to ${c.asOf.slice(0, 4)}`}</span>`;
+    const sync = (on: boolean) => { btn.classList.toggle("is-on", on); btn.setAttribute("aria-checked", String(on)); legend.hidden = !on; };
     sync(readCrashDots());
     btn.addEventListener("click", () => {
       const on = !readCrashDots();
@@ -170,7 +176,7 @@ class CrashControl implements maplibregl.IControl {
       showCrashDots(map, this.city, on);
       map.getContainer().dispatchEvent(new CustomEvent("rs-crash-dots", { detail: on, bubbles: true }));
     });
-    el.appendChild(btn);
+    el.append(btn, legend);
     this.el = el;
     return el;
   }

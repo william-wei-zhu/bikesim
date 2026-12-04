@@ -180,7 +180,7 @@ export function TripPanel(p: {
                                 {w.source === "records" && w.crashes != null && (
                                   <p className="mt-2 text-[0.8rem] text-ink-2">
                                     {w.crashes > 0
-                                      ? <>{w.crashes} {crashNoun(p.city.crashes?.levels, w.crashes)} on these blocks in 5 years{w.serious + w.fatal > 0 ? `, ${w.serious + w.fatal} serious or fatal` : ""}.</>
+                                      ? <>{w.crashes} {crashNoun(p.city.crashes?.levels, w.crashes)} on these blocks in 5 years{p.city.crashes?.severity === "none" ? "" : p.city.crashes?.severity === "fatal" ? (w.fatal > 0 ? `, ${w.fatal} fatal` : "") : w.serious + w.fatal > 0 ? `, ${w.serious + w.fatal} serious or fatal` : ""}.</>
                                       : `No ${crashNoun(p.city.crashes?.levels, 2)} on these blocks in 5 years.`}
                                     {p.city.crashes && <> Source: <a className="underline" href={p.city.crashes.url} target="_blank" rel="noreferrer">{p.city.crashes.source}</a>.</>}
                                   </p>

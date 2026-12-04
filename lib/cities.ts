@@ -48,6 +48,8 @@ export interface CityCrashes {
   source: string; url: string; license: string;
   /** What the feed records: every reported crash, or only crashes with an injury. */
   levels: "all" | "injury";
+  /** How much the feed says about severity: everything (default), only deaths, or nothing reliable. */
+  severity?: "fatal" | "none";
 }
 
 // Stress scored by BikeSim from OpenStreetMap tags (pipeline/src/bikesim_data/lts.py); explained on the About page.
@@ -93,6 +95,7 @@ export const CITIES: City[] = [
     slug: "new-york", emoji: "🗽", color: "#f5a700", name: "New York City", short: "NYC", state: "NY", center: [-73.9857, 40.7484], zoom: 13.2,
     box: [-74.26, 40.49, -73.70, 40.92], searchHint: ", New York, NY",
     searchWords: ["new york", "nyc", "brooklyn", "queens", "bronx", "manhattan", "staten island"], transit: "Subway", data: "2026-10-15",
+    crashes: { asOf: "2026-12-03", source: "NYPD Motor Vehicle Collisions", url: "https://data.cityofnewyork.us/d/h9gi-nx95", license: "NYC Open Data terms of use", levels: "injury", severity: "fatal" },
     examples: [
       trip(p("Williamsburg", 40.7143, -73.9614), p("Union Square", 40.7359, -73.9911)),
       trip(p("Prospect Park", 40.6602, -73.9690), p("Brooklyn Bridge Park", 40.7003, -73.9967)),
@@ -102,6 +105,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "seattle", emoji: "☕", color: "#0f9d8a", name: "Seattle", short: "Seattle", state: "WA", center: [-122.335, 47.608],
     box: [-122.46, 47.48, -122.22, 47.74], searchHint: ", Seattle, WA", searchWords: ["seattle"], transit: "Link", data: "2026-10-15",
+    crashes: { asOf: "2026-12-03", source: "SDOT Collisions", url: "https://data-seattlecitygis.opendata.arcgis.com/datasets/SeattleCityGIS::sdot-collisions-all-years", license: "City of Seattle open data", levels: "all" },
     examples: [
       trip(p("Fremont", 47.6510, -122.3500), p("Pike Place Market", 47.6097, -122.3422)),
       trip(p("Capitol Hill", 47.6253, -122.3222), p("University of Washington", 47.6553, -122.3035)),
@@ -160,6 +164,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "philadelphia", emoji: "🔔", color: "#3949ab", name: "Philadelphia", short: "Philly", state: "PA", center: [-75.1652, 39.9526],
     box: [-75.28, 39.87, -74.96, 40.14], searchHint: ", Philadelphia, PA", searchWords: ["philadelphia", "philly"], transit: "SEPTA", data: "2026-10-15",
+    crashes: { asOf: "2024-12-31", source: "PennDOT crash data via OpenDataPhilly", url: "https://opendataphilly.org/datasets/crashes/", license: "City of Philadelphia license", levels: "all" },
     stress: { name: "DVRPC LTS network", url: "https://catalog.dvrpc.org/dataset/dvrpc-level-of-traffic-stress-lts-network", by: "DVRPC" }, records: "DVRPC's stress map",
     examples: [
       trip(p("Fishtown", 39.9721, -75.1340), p("City Hall", 39.9524, -75.1636)),
@@ -170,6 +175,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "pittsburgh", emoji: "⚙️", color: "#546e7a", name: "Pittsburgh", short: "Pittsburgh", state: "PA", center: [-79.9959, 40.4406],
     box: [-80.10, 40.36, -79.86, 40.51], searchHint: ", Pittsburgh, PA", searchWords: ["pittsburgh"], transit: "T", data: "2026-10-15",
+    crashes: { asOf: "2024-12-31", source: "PennDOT crash data via WPRDC", url: "https://data.wprdc.org/dataset/allegheny-county-crash-data", license: "CC0", levels: "all" },
     examples: [
       trip(p("Lawrenceville", 40.4670, -79.9600), p("Point State Park", 40.4416, -80.0127)),
       trip(p("Squirrel Hill", 40.4384, -79.9228), p("Oakland", 40.4443, -79.9532)),
@@ -188,6 +194,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "denver", emoji: "🏔️", color: "#8d5a3b", name: "Denver", short: "Denver", state: "CO", center: [-104.9903, 39.7392],
     box: [-105.11, 39.61, -104.60, 39.91], searchHint: ", Denver, CO", searchWords: ["denver"], transit: "Light rail", data: "2026-10-15",
+    crashes: { asOf: "2026-12-03", source: "Denver Police traffic accident reports", url: "https://opendata-geospatialdenver.hub.arcgis.com/datasets/db00bd99ea534d8987e0913a191ebe19", license: "Denver open data disclaimer", levels: "all", severity: "none" },
     examples: [
       trip(p("Highlands", 39.7620, -105.0110), p("Union Station", 39.7530, -105.0002)),
       trip(p("Washington Park", 39.7000, -104.9700), p("State Capitol", 39.7393, -104.9848)),
@@ -197,6 +204,7 @@ export const CITIES: City[] = [
   osmCity({
     slug: "austin", emoji: "🎸", color: "#bf5700", name: "Austin", short: "Austin", state: "TX", center: [-97.7431, 30.2672],
     box: [-97.94, 30.10, -97.56, 30.52], searchHint: ", Austin, TX", searchWords: ["austin"], transit: "CapMetro", data: "2026-10-15",
+    crashes: { asOf: "2026-12-03", source: "Austin crash report data (TxDOT CRIS)", url: "https://data.austintexas.gov/d/y2wy-tgr5", license: "Public domain", levels: "all" },
     examples: [
       trip(p("Hyde Park", 30.3050, -97.7290), p("Texas Capitol", 30.2747, -97.7404)),
       trip(p("East Austin", 30.2620, -97.7220), p("Zilker Park", 30.2669, -97.7729)),

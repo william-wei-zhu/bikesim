@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Bike, CalendarClock, CircleHelp, CloudRain, FileWarning, Flag, Gauge, Landmark, Map as MapIcon, MapPinOff, Plane, Search, TrafficCone, TreePine, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, Bike, CalendarClock, CircleHelp, CloudRain, FileWarning, Flag, Gauge, Landmark, Map as MapIcon, MapPinOff, Plane, Search, TrafficCone, ToggleRight, TreePine } from "lucide-react";
 import { siGooglestreetview, siOpenstreetmap } from "simple-icons";
 import { Section } from "@/components/SiteFrame";
 import { CITIES } from "@/lib/cities";
@@ -36,7 +36,7 @@ export function DataSources() {
 // Where reported crashes show up in the app, and what the three dot colors mean (CRASH_COLOR in lib/engine/map.ts).
 const CRASH_PLACES = [
   { icon: <CircleHelp {...I} />, title: "Why is it hostile?", line: "each hostile stretch lists the crashes reported on its blocks" },
-  { icon: <TriangleAlert {...I} />, title: "Map button", line: "every reported crash as a dot, off until you turn it on" },
+  { icon: <ToggleRight {...I} />, title: "Bike crashes switch", line: "every reported crash as a dot on the map, off until you turn it on" },
   { icon: <Bike {...I} />, title: "On the ride", line: "a flat marker on the road where a serious or fatal crash was reported" },
   { icon: <Flag {...I} />, title: "Finish card", line: "crashes on the blocks you rode, next to the other route" },
 ];

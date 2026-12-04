@@ -34,13 +34,17 @@ _CELL = 0.0005  # grid cell in degrees, about 40 to 55 m
 
 @dataclass
 class CrashSource:
-    kind: str                 # "arcgis" (feature layer) or "socrata" (resource .json)
+    kind: str                 # "arcgis" (feature layer), "socrata" (resource .json) or "ckan" (datastore_search_sql)
     url: str
     where: str                # the bike filter; "{since}" becomes the first day of the window (YYYY-MM-DD)
-    lon: str
+    lon: str                  # field names; "_x" / "_y" take an ArcGIS layer's point geometry instead
     lat: str
-    date: str                 # field with the crash or report date (ISO text or epoch milliseconds)
     fatal: list               # [field] = a count above zero, or [field, value, ...] = the field equals a value
+    date: str = ""            # field with the crash or report date (ISO text or epoch milliseconds), or
+    year: str = ""            # fields with the crash year and month, for feeds that withhold the day
+    month: str = ""
+    years: list = field(default_factory=list)  # [first, last] calendar years to keep, for feeds published a year at a time
+    resource: str = ""        # ckan: the datastore resource id
     serious: list = field(default_factory=list)
     levels: str = "all"       # what the feed records: "all", "injury" (injury crashes only) or "serious" (serious and fatal only)
     source: str = ""
@@ -77,7 +81,9 @@ def _get(url: str, params: dict) -> object:
 def fetch(src: CrashSource, box: tuple[float, float, float, float], since: date) -> list[dict]:
     """Every bike-involved record since `since`, as plain field dictionaries."""
     where = src.where.format(since=since.isoformat())
-    fields = sorted({src.lon, src.lat, src.date, *(f[0] for f in (src.fatal, src.serious) if f)})
+    geometry = src.lon.startswith("_")
+    fields = sorted({f for f in (src.lon, src.lat, src.date, src.year, src.month) if f and not f.startswith("_")}
+                    | {f[0] for f in (src.fatal, src.serious) if f})
     rows: list[dict] = []
     if src.kind == "socrata":
         while True:
@@ -89,13 +95,22 @@ def fetch(src: CrashSource, box: tuple[float, float, float, float], since: date)
         layer = src.url.rstrip("/")
         page = min(int(_get(layer, {"f": "json"}).get("maxRecordCount") or 1000), 2000)
         while True:
-            d = _get(layer + "/query", {"where": where, "outFields": ",".join(fields), "returnGeometry": "false", "f": "json",
-                                        "orderByFields": src.date, "resultOffset": len(rows), "resultRecordCount": page})
-            got = [f["attributes"] for f in d.get("features", [])]
+            d = _get(layer + "/query", {"where": where, "outFields": ",".join(fields), "returnGeometry": str(geometry).lower(), "f": "json",
+                                        "outSR": 4326, "orderByFields": src.date or src.year, "resultOffset": len(rows), "resultRecordCount": page})
+            got = [f["attributes"] | ({"_x": (f.get("geometry") or {}).get("x"), "_y": (f.get("geometry") or {}).get("y")} if geometry else {})
+                   for f in d.get("features", [])]
             rows += got
             if len(got) < page and not d.get("exceededTransferLimit"):
                 return rows
             if not got:
+                return rows
+    if src.kind == "ckan":
+        cols = ", ".join(f'"{f}"' for f in fields)
+        while True:
+            d = _get(src.url, {"sql": f'SELECT {cols} FROM "{src.resource}" WHERE {where} ORDER BY "_id" LIMIT 20000 OFFSET {len(rows)}'})
+            got = d["result"]["records"]
+            rows += got
+            if len(got) < 20000:
                 return rows
     raise ValueError(f"unknown crash source kind: {src.kind}")
 
@@ -132,7 +147,13 @@ def normalize(records: list[dict], src: CrashSource, box: tuple[float, float, fl
             x, y = float(r.get(src.lon)), float(r.get(src.lat))
         except (TypeError, ValueError):
             continue
-        d = _day(r.get(src.date))
+        if src.date:
+            d = _day(r.get(src.date))
+        else:  # year and month only: the middle of the month stands in for the day
+            try:
+                d = date(int(r.get(src.year)), int(r.get(src.month) or 6), 15)
+            except (TypeError, ValueError):
+                d = None
         if d is None or not (since <= d <= until) or not (w <= x <= e and s <= y <= n):
             continue
         sev = 2 if _matches(src.fatal, r) else 1 if _matches(src.serious, r) else 0
@@ -189,6 +210,8 @@ def build_crashes(src: CrashSource, box: tuple[float, float, float, float], edge
     """Fetch, normalize and snap; writes out/crashes.json and returns a summary for meta.json."""
     until = today or date.today()
     since = until.replace(year=until.year - YEARS) if (until.month, until.day) != (2, 29) else until.replace(year=until.year - YEARS, day=28)
+    if src.years:
+        since, until = date(src.years[0], 1, 1), date(src.years[1], 12, 31)
     records = fetch(src, box, since)
     rows = normalize(records, src, box, since, until)
     blocks, matched = snap(rows, edges)

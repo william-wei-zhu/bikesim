@@ -2,7 +2,9 @@
 import type * as maplibregl from "maplibre-gl";
 import { distM } from "./net";
 
-export interface RideFrame { distM: number; totalM: number; edgeIdx: number; pos: [number, number]; heading: number }
+/** heading: smoothed direction of travel; aim: the unsmoothed bearing along the route, from lookBehindM behind
+ * the rider to lookAheadM ahead. */
+export interface RideFrame { distM: number; totalM: number; edgeIdx: number; pos: [number, number]; heading: number; aim: number }
 
 export class Ride {
   private cum: number[] = [];
@@ -20,6 +22,11 @@ export class Ride {
   speed = 1; // multiplier on base speed
   /** Pace at 1x in metres per second: 15 m/s in the 3D view, Street View lowers it so photos keep up. */
   baseMps = 15;
+  /** The camera aims along the line from lookBehindM behind the rider to lookAheadM ahead. 70 m ahead suits the
+   * fast 3D view. Street View uses a short span centred on the rider, so the view stays on the current street
+   * until the corner and turns through it, instead of swinging early toward the corner building. */
+  lookAheadM = 70;
+  lookBehindM = 0;
   /** Optional cap on how far the ride may advance (Street View holds at a photo boundary until it has loaded). */
   limit: (() => number) | null = null;
 
@@ -54,8 +61,9 @@ export class Ride {
 
   render() {
     const { p, seg } = this.pointAt(this.d);
-    const ahead = this.pointAt(Math.min(this.total, this.d + 70)).p;
-    const target = (Math.atan2((ahead[0] - p[0]) * Math.cos((p[1] * Math.PI) / 180), ahead[1] - p[1]) * 180) / Math.PI;
+    const ahead = this.pointAt(Math.min(this.total, this.d + this.lookAheadM)).p;
+    const back = this.lookBehindM > 0 ? this.pointAt(Math.max(0, this.d - this.lookBehindM)).p : p;
+    const target = (Math.atan2((ahead[0] - back[0]) * Math.cos((p[1] * Math.PI) / 180), ahead[1] - back[1]) * 180) / Math.PI;
     if (this.bearing === null) this.bearing = target;
     const diff = ((target - this.bearing + 540) % 360) - 180;
     this.bearing += diff * 0.08;
@@ -63,7 +71,7 @@ export class Ride {
     const h = this.map.getCanvas().clientHeight;
     const o = this.orbit;
     this.map.jumpTo({ center: p, bearing: this.bearing + o.bearing, pitch: o.pitch, zoom: o.zoom, padding: { top: h * 0.45 * (o.pitch / 72), bottom: 0, left: 0, right: 0 } });
-    this.current = { distM: this.d, totalM: this.total, edgeIdx: this.edgeAt[seg] ?? -1, pos: p, heading: this.bearing ?? 0 };
+    this.current = { distM: this.d, totalM: this.total, edgeIdx: this.edgeAt[seg] ?? -1, pos: p, heading: this.bearing ?? 0, aim: target };
     this.onFrame(this.current);
   }
 

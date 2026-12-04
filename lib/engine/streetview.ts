@@ -17,6 +17,8 @@ export interface StreetViewHandle {
   /** Call every ride frame with the rider's distance along the route and travel heading. A jump of more than
    * one photo (a seek) loads the photos at the new spot once the drag settles. */
   follow(distM: number, heading: number): void;
+  /** The camera's current direction of travel (eased toward the heading passed to follow). */
+  heading(): number;
   /** How far the ride may advance right now (waits at a photo boundary until the next photo has loaded). */
   maxDistance(): number;
   destroy(): void;
@@ -26,6 +28,8 @@ const SLOTS = 3;
 const STEP_M = 11;          // distance between photos (Google's photos are roughly 8 to 12 m apart)
 const FADE_MS = 700;        // new photo fades in on top of the old
 const DOLLY = 0.16;         // CSS scale gained while riding from one photo to the next
+const TURN_EASE = 4.5;      // per second: how quickly the camera eases toward the direction of travel
+const TURN_MAX_DPS = 75;    // fastest the camera turns, in degrees per second
 const SEEK_SETTLE_MS = 250; // wait for a progress-bar drag to settle before loading photos at the new spot
 /** Fixed panorama zoom (changing it mid-ride refetches tiles). Phones zoom in: portrait screens are narrow,
  * and a wide lens makes the street and the rider tiny. */
@@ -75,6 +79,18 @@ export async function createStreetView(
   let epoch = 0;                 // bumped by each seek, so a pending recycle doesn't overwrite a resynced slot
   let seekTimer = 0;             // pending seek (debounced while the progress bar is dragged)
   let seekAt = 0;
+  let lastFollow = 0;            // time of the previous follow(), for frame-rate independent turning
+  // Direction from the visible photo to the next one. The dolly zooms into the centre of the view, so it is
+  // only applied as far as the view points that way: mid-turn it fades out instead of pushing into a facade.
+  let stepDirAt = NaN, stepDir = heading;
+  const stepBearing = () => {
+    if (stepDirAt !== stepStart) {
+      const [ax, ay] = pointAt(stepStart), [bx, by] = pointAt(stepStart + STEP_M);
+      if (ax !== bx || ay !== by) stepDir = (Math.atan2((bx - ax) * Math.cos((ay * Math.PI) / 180), by - ay) * 180) / Math.PI;
+      stepDirAt = stepStart;
+    }
+    return stepDir;
+  };
   const at = (k: number) => slots[(front + k) % SLOTS];
   const applyPov = () => {
     const pov = { heading: travel + look.yaw, pitch: STREETVIEW_BASE_PITCH + look.pitch };
@@ -178,10 +194,18 @@ export async function createStreetView(
   return {
     follow(distM, h) {
       lastDist = distM;
+      const now = performance.now();
+      const dt = lastFollow ? Math.min(0.1, (now - lastFollow) / 1000) : 1 / 60;
+      lastFollow = now;
       const d = ((h - travel + 540) % 360) - 180;
-      travel += d * 0.08;
+      const jump = isJump(distM);
+      if (jump) travel = h; // a seek lands facing down the street at the new spot
+      else {
+        const cap = TURN_MAX_DPS * dt;
+        travel += Math.max(-cap, Math.min(cap, d * (1 - Math.exp(-TURN_EASE * dt))));
+      }
       applyPov();
-      if (seekTimer || isJump(distM)) {
+      if (seekTimer || jump) {
         // Hold the current photo while the progress bar is dragged; load the new spot once it settles.
         if (!seekTimer || Math.abs(distM - seekAt) > 1) {
           window.clearTimeout(seekTimer);
@@ -192,8 +216,10 @@ export async function createStreetView(
       }
       tryAdvance();
       const progress = Math.min(1, Math.max(0, (distM - stepStart) / STEP_M));
-      at(0).el.style.transform = `scale(${1 + DOLLY * progress})`;
+      const off = (((stepBearing() - travel + 540) % 360) - 180) * (Math.PI / 180);
+      at(0).el.style.transform = `scale(${1 + DOLLY * progress * Math.max(0, Math.cos(off))})`;
     },
+    heading: () => travel,
     maxDistance() {
       if (seekTimer) return 0; // hold the ride until the photos at the new spot are requested
       const next = at(1);

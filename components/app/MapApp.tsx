@@ -30,6 +30,10 @@ const VIEWS: { value: View; label: string }[] = GOOGLE_KEY
   : [{ value: "model", label: "3D model" }];
 const STREET_MPS = 5;   // Street View pace at 1x (about 18 km/h, a real riding pace) so photos can keep up
 const MODEL_MPS = 15;   // 3D model pace at 1x
+// Where the ride camera aims, as [metres ahead, metres behind] of the rider. Street View uses a short span centred
+// on the rider so a turn happens at the corner; the 3D model moves three times faster and aims further down the route.
+const STREET_LOOK: [number, number] = [6, 6];
+const MODEL_LOOK: [number, number] = [70, 0];
 
 function readUrl(city: City) {
   const p = new URLSearchParams(window.location.search);
@@ -199,7 +203,7 @@ export default function MapApp({ city }: { city: City }) {
         r.limit = () => h.maxDistance();
       })
       .catch(() => { toast("Street View could not load. Showing the 3D model."); setView("model"); });
-    r.baseMps = STREET_MPS;
+    r.baseMps = STREET_MPS; [r.lookAheadM, r.lookBehindM] = STREET_LOOK;
     // The same 3D rider, drawn over the photos from behind (three.js loads with the first ride).
     const ov = overlayEl.current;
     if (ov) import("@/lib/engine/bike3d").then(({ createBikeOverlay }) => {
@@ -211,7 +215,7 @@ export default function MapApp({ city }: { city: City }) {
       cancelled = true;
       overlayRef.current?.destroy(); overlayRef.current = null;
       streetRef.current?.destroy(); streetRef.current = null;
-      r.limit = null; r.baseMps = MODEL_MPS;
+      r.limit = null; r.baseMps = MODEL_MPS; [r.lookAheadM, r.lookBehindM] = MODEL_LOOK;
       setNoPhotos(false);
     };
   }, [riding, view, line, toast, net]);
@@ -250,12 +254,14 @@ export default function MapApp({ city }: { city: City }) {
     setView(startView);
     const r = new Ride(map, line_.coords, line_.segEdge, (f) => {
       setRideFrame(f);
-      streetRef.current?.follow(f.distM, f.heading);
+      const street = streetRef.current;
+      street?.follow(f.distM, f.aim);
       const lts = f.edgeIdx >= 0 ? net!.elts[f.edgeIdx] : 1;
       bikeRef.current?.setPose(f.pos, f.heading, lts, true);
-      overlayRef.current?.setState(lts, true, f.heading);
+      overlayRef.current?.setState(lts, true, f.heading, street ? ((f.aim - street.heading() + 540) % 360) - 180 : 0);
     }, () => { setRidePlaying(false); window.setTimeout(() => endRef.current(), 600); });
     r.baseMps = startView === "street" ? STREET_MPS : MODEL_MPS;
+    [r.lookAheadM, r.lookBehindM] = startView === "street" ? STREET_LOOK : MODEL_LOOK;
     rideRef.current = r;
     r.enableOrbit(); // drag to look around the rider in the 3D view
     setRiding(true); setRidePlaying(true);

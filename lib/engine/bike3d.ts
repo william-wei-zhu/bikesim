@@ -300,12 +300,15 @@ export function createBikeLayer(map: MLMap, style: RiderStyle = "male"): BikeLay
 }
 
 export interface BikeOverlay {
-  setState(lts: number, moving: boolean, headingDeg: number): void;
+  /** steerDeg: how far the road just ahead bends away from where the camera faces (> 0 = right). The rider turns
+   * that way first, so at a corner you watch the rider steer into the new street before the view follows. */
+  setState(lts: number, moving: boolean, headingDeg: number, steerDeg?: number): void;
   /** Look around exactly like the Street View camera (yaw > 0 = right, pitch > 0 = up); the rider stays put on the road. */
   setLook(yawDeg: number, pitchDeg: number): void;
   destroy(): void;
 }
 
+const MAX_STEER_DEG = 35;   // how far the rider turns ahead of the camera at a corner
 const EYE_HEIGHT_M = 2.5;   // Street View cameras sit roughly at car-roof height
 
 /** The same rider drawn over Street View on a transparent canvas whose camera matches the panorama's:
@@ -330,7 +333,8 @@ export function createBikeOverlay(host: HTMLElement, style: RiderStyle = "male",
     camera.rotation.x = ((basePitchDeg + look.pitch) * Math.PI) / 180;
   };
   aim();
-  const state = { lts: 1, moving: false, heading: 0, prevHeading: 0, at: 0 };
+  const state = { lts: 1, moving: false, heading: 0, prevHeading: 0, at: 0, steer: 0 };
+  let steer = 0; // eased rider yaw, degrees
   let last = performance.now(), raf = 0, dirty = true, settle = 0;
 
   const resize = () => {
@@ -356,6 +360,8 @@ export function createBikeOverlay(host: HTMLElement, style: RiderStyle = "male",
     if (moving || settle > 0 || dirty) {
       update(dt, moving, state.lts, ((state.heading - state.prevHeading + 540) % 360) - 180);
       state.prevHeading = state.heading;
+      steer += (state.steer - steer) * Math.min(1, dt * 6);
+      root.rotation.y = (-steer * Math.PI) / 180; // three.js turns counter-clockwise
       renderer.render(scene, camera);
       dirty = false;
       if (!moving) settle--;
@@ -366,7 +372,10 @@ export function createBikeOverlay(host: HTMLElement, style: RiderStyle = "male",
   if (process.env.NODE_ENV !== "production") Object.assign(window, { __rsRider: root, __rsRiderCam: camera, __rsRiderRedraw: () => { dirty = true; } });
 
   return {
-    setState(lts, moving, headingDeg) { state.lts = lts; state.moving = moving; state.heading = headingDeg; state.at = performance.now(); },
+    setState(lts, moving, headingDeg, steerDeg = 0) {
+      state.lts = lts; state.moving = moving; state.heading = headingDeg; state.at = performance.now();
+      state.steer = Math.max(-MAX_STEER_DEG, Math.min(MAX_STEER_DEG, steerDeg));
+    },
     setLook(yawDeg, pitchDeg) { look.yaw = yawDeg; look.pitch = pitchDeg; aim(); dirty = true; },
     destroy() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
   };

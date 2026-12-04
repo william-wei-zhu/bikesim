@@ -206,6 +206,38 @@ def snap(rows: list[list], edges: list[list]) -> tuple[list[list], int]:
     return [[b, *c] for b, c in sorted(counts.items())], matched
 
 
+def by_stress(rows: list[list], edges: list[list]) -> dict:
+    """Street length and crashes at each stress level (index 1 to 4): does the stress score line up with crashes?
+
+    Each crash takes the stress level of the nearest street within SNAP_M. Crashes placed at an intersection go to
+    whichever crossing street is nearest, so read the shares as approximate. Not a risk rate: there are no rider counts.
+    """
+    grid: dict[tuple[int, int], list[tuple]] = {}
+    km = [0.0] * 5
+    for e in edges:
+        flat, lts = e[7], min(4, max(0, int(e[3])))
+        km[lts] += e[2] / 1000
+        for k in range(0, len(flat) - 2, 2):
+            ax, ay, bx, by = flat[k], flat[k + 1], flat[k + 2], flat[k + 3]
+            for i in range(int(min(ax, bx) // _CELL), int(max(ax, bx) // _CELL) + 1):
+                for j in range(int(min(ay, by) // _CELL), int(max(ay, by) // _CELL) + 1):
+                    grid.setdefault((i, j), []).append((ax, ay, bx, by, lts))
+    crashes, serious = [0] * 5, [0] * 5
+    for x, y, sev, _year in rows:
+        ci, cj = int(x // _CELL), int(y // _CELL)
+        best, bd = -1, SNAP_M
+        for i in (ci - 1, ci, ci + 1):
+            for j in (cj - 1, cj, cj + 1):
+                for ax, ay, bx, by, lts in grid.get((i, j), ()):
+                    d = _seg_dist_m(x, y, ax, ay, bx, by)
+                    if d < bd:
+                        best, bd = lts, d
+        if best >= 0:
+            crashes[best] += 1
+            serious[best] += sev >= 1
+    return {"km": [round(v, 1) for v in km], "crashes": crashes, "serious": serious}
+
+
 def build_crashes(src: CrashSource, box: tuple[float, float, float, float], edges: list[list], out: Path, today: date | None = None) -> dict:
     """Fetch, normalize and snap; writes out/crashes.json and returns a summary for meta.json."""
     until = today or date.today()

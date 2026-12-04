@@ -11,6 +11,21 @@ default_mph = 20
 arterial_mph = 25   # DC: 20 mph local default, 25 mph arterials unless posted
 pbf = "https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf"
 
+# Bike-involved crashes from police reports. Severity is the cyclist's own (fatal / major injury).
+[city.dc.crashes]
+kind = "arcgis"
+url = "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Safety_WebMercator/MapServer/24"
+where = "TOTAL_BICYCLES > 0 AND REPORTDATE >= DATE '{since}'"
+lon = "LONGITUDE"
+lat = "LATITUDE"
+date = "REPORTDATE"
+fatal = ["FATAL_BICYCLIST"]
+serious = ["MAJORINJURIES_BICYCLIST"]
+levels = "all"
+source = "DDOT Crashes in DC"
+source_url = "https://opendata.dc.gov/datasets/crashes-in-dc"
+license = "CC BY 4.0 (verify before publishing)"
+
 [city.seattle]
 name = "Seattle"
 box = [-122.46, 47.48, -122.22, 47.74]
@@ -29,6 +44,21 @@ name = "San Francisco"
 box = [-122.52, 37.70, -122.35, 37.84]
 default_mph = 25   # California Vehicle Code business/residence default
 pbf = "https://download.geofabrik.de/north-america/us/california/norcal-latest.osm.pbf"
+
+# Injury crashes only (no property-damage-only records). Severity is the worst injury in the crash.
+[city.san-francisco.crashes]
+kind = "socrata"
+url = "https://data.sf.gov/resource/ubvf-ztfx.json"
+where = "dph_col_grp_description like '%Bicycle%' AND collision_datetime >= '{since}'"
+lon = "tb_longitude"
+lat = "tb_latitude"
+date = "collision_datetime"
+fatal = ["collision_severity", "Fatal"]
+serious = ["collision_severity", "Injury (Severe)"]
+levels = "injury"
+source = "SFDPH and SFPD Traffic Crashes Resulting in Injury"
+source_url = "https://data.sf.gov/d/ubvf-ztfx"
+license = "ODC PDDL (public domain)"
 
 [city.los-angeles]
 name = "Los Angeles"
@@ -49,6 +79,21 @@ overrides = [
   { name = "Cook County LTS 2023", path = "sources/chicago/cook_lts_2023.geojson", way_id = "way_id", lts = "lts" },
   { name = "Cook County LTS 2023 (spatial)", path = "sources/chicago/cook_lts_2023.geojson", lts = "lts", join = "spatial" },
 ]
+
+# Crashes whose first collision was with a cyclist. Severity is the worst injury in the crash.
+[city.chicago.crashes]
+kind = "socrata"
+url = "https://data.cityofchicago.org/resource/85ca-t3if.json"
+where = "first_crash_type = 'PEDALCYCLIST' AND crash_date >= '{since}'"
+lon = "longitude"
+lat = "latitude"
+date = "crash_date"
+fatal = ["most_severe_injury", "FATAL"]
+serious = ["most_severe_injury", "INCAPACITATING INJURY"]
+levels = "all"
+source = "City of Chicago Traffic Crashes"
+source_url = "https://data.cityofchicago.org/d/85ca-t3if"
+license = "City of Chicago terms of use (verify before publishing)"
 
 [city.austin]
 name = "Austin"

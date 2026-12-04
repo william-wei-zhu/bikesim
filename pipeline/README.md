@@ -69,6 +69,19 @@ are in `cities.toml`.
 `blocks.json` (one row per OSM way: speed, lanes, facility, class; no crash columns),
 `pois.json` (schools, libraries, stations, rec centers), `meta.json` (counts, LTS shares, provenance).
 
+## Reported bike crashes
+
+```sh
+uv run bikesim-data crashes san-francisco --net https://storage.googleapis.com/bikesim-data/san-francisco/2026-10-15/network.bin
+```
+
+Writes `out/<city>/crashes.json`: five years of bike-involved crashes from the city's own open crash feed as
+`[lon, lat, severity, year]` rows (0 other, 1 serious injury, 2 fatal), plus per-block counts matched to the
+nearest street within 30 m (the block index `network.bin` uses). It runs against an already built or published
+network, so no OSM rebuild is needed. Each city's feed, bike filter and field names live in
+`[city.<slug>.crashes]` in `cities.toml`; cities without an entry have no open point-level data yet.
+Counts are police or EMS reports, so they are a floor, and many feeds place a crash at the nearest intersection.
+
 ## License
 
 Output is derived from OpenStreetMap and is published under the ODbL 1.0.

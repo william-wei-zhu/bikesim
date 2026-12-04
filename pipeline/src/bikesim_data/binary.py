@@ -59,8 +59,11 @@ def write_network_bin(path: Path, lon: list[float], lat: list[float], edges: lis
 
 
 def read_network_bin(path: Path) -> dict:
-    """Round-trip reader for tests: returns the network.json shape."""
-    b = path.read_bytes()
+    """Round-trip reader: returns the network.json shape."""
+    return parse_network_bin(path.read_bytes())
+
+
+def parse_network_bin(b: bytes) -> dict:
     assert b[:4] == MAGIC
     ver, nn, ne, npts, mlen = struct.unpack_from("<5I", b, 4)
     o = 24

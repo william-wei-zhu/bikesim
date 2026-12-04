@@ -40,6 +40,7 @@ class City:
     arterial_mph: int | None = None
     pbf: str = ""
     overrides: list[dict] = field(default_factory=list)
+    crashes: dict | None = None  # the city's bike crash feed (see crashes.py); None where there is no open data
 
 
 @dataclass
